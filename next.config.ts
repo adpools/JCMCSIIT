@@ -30,6 +30,41 @@ const nextConfig: NextConfig = {
         destination: '/about/our-chairman',
         permanent: true,
       },
+      {
+        source: '/placements/placement',
+        destination: '/campus-life/student-support/placement',
+        permanent: false,
+      },
+      {
+        source: '/campus-life/student-support',
+        destination: '/campus-life',
+        permanent: false,
+      },
+      {
+        source: '/downloads/resources',
+        destination: '/downloads/resources/library',
+        permanent: false,
+      },
+      {
+        source: '/downloads',
+        destination: '/downloads/resources/library',
+        permanent: false,
+      },
+      {
+        source: '/cells',
+        destination: '/campus-life',
+        permanent: false,
+      },
+      {
+        source: '/about/college',
+        destination: '/about/college/profile',
+        permanent: false,
+      },
+      {
+        source: '/about/campus-overview',
+        destination: '/about/campus-overview/location',
+        permanent: false,
+      },
     ];
   },
   async headers() {

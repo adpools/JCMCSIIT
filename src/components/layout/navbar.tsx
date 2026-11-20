@@ -82,24 +82,24 @@ export const DEFAULT_NAV_LINKS: NavLink[] = [
   {
     label: "Placements",
     children: [
-      { label: "Placement Cell", href: "/placements/placement" },
+      { label: "Placement Cell", href: "/campus-life/student-support/placement" },
       { label: "Career Development", href: "/placements" },
-      { label: "Recruiters", href: "/placements" },
-      { label: "Placement Statistics", href: "/placements" },
+      { label: "Recruiters", href: "/placements/recruiters" },
+      { label: "Placement Statistics", href: "/placements/statistics" },
     ],
   },
   {
     label: "Research",
     children: [
       { label: "Innovation Council (IIC)", href: "/research/iic" },
-      { label: "IEDC", href: "/research/iedc" },
-      { label: "Research Projects", href: "/research/research-development" },
+      { label: "IEDC", href: "/cells/iedc" },
+      { label: "Research Projects", href: "/cells/research-development" },
     ],
   },
   {
     label: "Campus Life",
     children: [
-      { label: "Student Activities", href: "/campus-life/student-support" },
+      { label: "Student Activities", href: "/campus-life" },
       { label: "NSS", href: "/campus-life/nss" },
       { label: "Student Council", href: "/campus-life/student-support/students-council" },
       { label: "Sports & Recreation", href: "/campus-life/student-support/sports" },
@@ -129,7 +129,7 @@ export const DEFAULT_NAV_LINKS: NavLink[] = [
     children: [
       { label: "E-Brochure", href: "/admissions/e-brochure" },
       { label: "B.Tech Admission Schedule", href: "/PDF/Schedule%20of%20B.Tech%20Admission.pdf" },
-      { label: "Resources", href: "/downloads/resources" },
+      { label: "Resources", href: "/downloads/resources/library" },
     ],
   },
   { label: "Contact", href: "/contact" },
