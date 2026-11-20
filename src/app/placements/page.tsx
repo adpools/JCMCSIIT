@@ -11,11 +11,15 @@ export const metadata: Metadata = {
 };
 
 export default async function PlacementsPage() {
-    const [stats, recruiters, cgpuBlock] = await Promise.all([
+    const [stats, recruiters, cgpuBlock, mainBlock] = await Promise.all([
         getPublicPlacementStats(),
         getPublicRecruiters(),
-        getPublicContentBlock("placement_cgpu_message"),
+        getPublicContentBlock("placement_cgpu_message").catch(() => null),
+        getPublicContentBlock("page_placements").catch(() => null),
     ]);
+
+    const mainStructured = (mainBlock?.structured_data as Record<string, unknown>) || {};
+    const officer = (mainStructured.officer as Record<string, string>) || {};
 
     const statItems = [
         { label: "Placement Rate", value: stats.placementRate, icon: TrendingUp },
@@ -25,6 +29,7 @@ export default async function PlacementsPage() {
     ];
 
     const cgpuMessage =
+        officer.quote ||
         cgpuBlock?.content ||
         '"At JCMCSIIT, we don\'t just prepare students for jobs; we prepare them for careers that shape the future. Our rigorous training programs, mock interviews, and direct industry collaborations bridge the gap between academia and the corporate world."';
 

@@ -46,6 +46,15 @@ interface HomePageClientProps {
   principalMessage?: PublicContentBlock | null;
   featuredLegacy?: PublicContentBlock | null;
   scholarshipsBlock?: PublicContentBlock | null;
+  campusLifeBlock?: PublicContentBlock | null;
+  researchBlock?: PublicContentBlock | null;
+  placementBlock?: PublicContentBlock | null;
+  floatingButtons?: Array<{ id: string; label: string; href: string; isNew?: boolean; subtext?: string }> | null;
+  btechSettings?: { badge?: string; heading?: string; subheading?: string; search_placeholder?: string } | null;
+  diplomaSettings?: { heading?: string; subheading?: string } | null;
+  newsSettings?: { heading?: string; subheading?: string } | null;
+  eventsSettings?: { heading?: string; subheading?: string } | null;
+  gallerySettings?: { heading?: string; subheading?: string } | null;
 }
 
 export function HomePageClient({
@@ -60,18 +69,27 @@ export function HomePageClient({
   principalMessage,
   featuredLegacy,
   scholarshipsBlock,
+  campusLifeBlock,
+  researchBlock,
+  placementBlock,
+  floatingButtons,
+  btechSettings,
+  diplomaSettings,
+  newsSettings,
+  eventsSettings,
+  gallerySettings,
 }: HomePageClientProps) {
   return (
     <div className="-mt-20 relative bg-white selection:bg-primary/20">
-      <FloatingActionButtons />
+      <FloatingActionButtons customButtons={floatingButtons} />
       
       {/* Dynamic / CMS-Managed Hero */}
       <HomeHero hero={hero} />
 
       {/* B.Tech Programmes Showcase */}
-      <SectionAnimate><AICourseExplorer courses={ugCourses} /></SectionAnimate>
+      <SectionAnimate><AICourseExplorer courses={ugCourses} settings={btechSettings} /></SectionAnimate>
       {/* Diploma Programmes Showcase */}
-      <SectionAnimate><DiplomaProgrammes courses={diplomaCourses} /></SectionAnimate>
+      <SectionAnimate><DiplomaProgrammes courses={diplomaCourses} settings={diplomaSettings} /></SectionAnimate>
 
       {/* Flagship Notice & Highlights */}
       <SectionAnimate><FeaturedBanner block={featuredBanner} /></SectionAnimate>
@@ -80,19 +98,19 @@ export function HomePageClient({
       <SectionAnimate><PrincipalMessagePreview block={principalMessage} /></SectionAnimate>
 
       {/* Placement Statistics & Top Recruiters */}
-      <SectionAnimate><PlacementDashboard recruiters={recruiters ?? undefined} /></SectionAnimate>
+      <SectionAnimate><PlacementDashboard recruiters={recruiters ?? undefined} block={placementBlock} /></SectionAnimate>
 
       {/* Campus Life & Student Facilities */}
-      <SectionAnimate><CampusLifeGrid /></SectionAnimate>
+      <SectionAnimate><CampusLifeGrid block={campusLifeBlock} /></SectionAnimate>
 
       {/* News & Institutional Updates */}
-      <SectionAnimate><CampusNews news={news} /></SectionAnimate>
+      <SectionAnimate><CampusNews news={news} settings={newsSettings} /></SectionAnimate>
 
       {/* Upcoming Campus Events */}
-      <SectionAnimate><UpcomingEvents events={events} /></SectionAnimate>
+      <SectionAnimate><UpcomingEvents events={events} settings={eventsSettings} /></SectionAnimate>
 
       {/* Research & Innovation Highlights */}
-      <SectionAnimate><FeaturedResearch /></SectionAnimate>
+      <SectionAnimate><FeaturedResearch block={researchBlock} /></SectionAnimate>
 
       {/* Institutional Legacy & Heritage */}
       <SectionAnimate><FeaturedLegacy block={featuredLegacy} /></SectionAnimate>
@@ -101,7 +119,7 @@ export function HomePageClient({
       <SectionAnimate><Scholarships block={scholarshipsBlock} /></SectionAnimate>
 
       {/* Campus Life Visual Gallery */}
-      <SectionAnimate><JitCampusGallery gallery={gallery} /></SectionAnimate>
+      <SectionAnimate><JitCampusGallery gallery={gallery} settings={gallerySettings} /></SectionAnimate>
     </div>
   );
 }

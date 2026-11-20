@@ -22,13 +22,19 @@ const defaultCenters = [
 ];
 
 export default async function ResearchPage() {
-  const [page, thrustBlock, policyBlock] = await Promise.all([
+  const [page, thrustBlock, policyBlock, mainBlock] = await Promise.all([
     getPublicPageByRoute("/research").catch(() => null),
     getPublicContentBlock("research_thrust_areas").catch(() => null),
     getPublicContentBlock("research_incentive_policy").catch(() => null),
+    getPublicContentBlock("page_research").catch(() => null),
   ]);
 
-  const rawCenters = Array.isArray(thrustBlock?.structured_data?.centers)
+  const mainStructured = (mainBlock?.structured_data as Record<string, unknown>) || {};
+  const mainHero = (mainStructured.hero as Record<string, string>) || {};
+
+  const rawCenters = Array.isArray(mainStructured.thrust_areas)
+    ? (mainStructured.thrust_areas as Array<{ title?: string; desc?: string; description?: string }>)
+    : Array.isArray(thrustBlock?.structured_data?.centers)
     ? (thrustBlock.structured_data.centers as Array<{ title?: string; desc?: string; description?: string }>)
     : null;
 
@@ -40,8 +46,8 @@ export default async function ResearchPage() {
       }))
     : defaultCenters;
 
-  const heroTitle = page?.title || "Pushing Boundaries.";
-  const heroSub = page?.seo_description || "Our research centers focus on solving real-world challenges through artificial intelligence, sustainable engineering, and advanced robotics.";
+  const heroTitle = mainHero.title || page?.title || "Pushing Boundaries.";
+  const heroSub = mainHero.subtitle || page?.seo_description || "Our research centers focus on solving real-world challenges through artificial intelligence, sustainable engineering, and advanced robotics.";
   const policyTitle = policyBlock?.title || "Research Incentive Policy";
   const policyDesc = policyBlock?.content || "JCMCSIIT provides substantial grants and incentives for faculty and students publishing in high-impact journals or filing patents.";
 

@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { Award, Users, BookOpen, Calendar, ShieldCheck, Building } from "lucide-react";
-import { getPublicContentBlocks } from "@/lib/cms/content-blocks";
+import { getPublicContentBlocks, getPublicContentBlock } from "@/lib/cms/content-blocks";
 
 export const metadata: Metadata = {
     title: "About Us | JCMCSIIT",
@@ -8,29 +8,71 @@ export const metadata: Metadata = {
         "Learn about the heritage, mission, and vision of John Cox Memorial CSI Institute of Technology, Trivandrum.",
 };
 
+const STAT_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+    Calendar,
+    Users,
+    BookOpen,
+    Building,
+    Award,
+    ShieldCheck,
+};
+
 export default async function AboutPage() {
-    const blocks = await getPublicContentBlocks([
-        "about_intro",
-        "about_mission",
-        "about_vision",
-        "about_heritage",
+    const [blocks, masterBlock] = await Promise.all([
+        getPublicContentBlocks([
+            "about_intro",
+            "about_mission",
+            "about_vision",
+            "about_heritage",
+        ]),
+        getPublicContentBlock("page_about"),
     ]);
 
+    const structured = masterBlock?.structured_data as Record<string, unknown> | undefined;
+    const hero = structured?.hero as Record<string, string> | undefined;
+    const mission = structured?.mission as Record<string, string> | undefined;
+    const vision = structured?.vision as Record<string, string> | undefined;
+    const heritage = structured?.heritage as { heading?: string; paragraphs?: string[] } | undefined;
+    const rawStats = (structured?.stats as Array<{ label: string; value: string; icon?: string }>) || null;
+
+    const heroTitle = hero?.title || "About JCMCSIIT.";
     const introText =
+        hero?.subtitle ||
         blocks.about_intro?.content ||
         "John Cox Memorial CSI Institute of Technology (JCMCSIIT) is an AICTE-approved, NBA-accredited engineering institution affiliated to APJ Abdul Kalam Technological University (KTU), located in the heart of Trivandrum, Kerala.";
 
+    const missionTitle = mission?.title || "Our Mission";
     const missionText =
+        mission?.text ||
         blocks.about_mission?.content ||
         "To provide quality technical education that fosters innovation, critical thinking, and ethical values, producing graduates who are globally competent engineers and responsible citizens.";
 
+    const visionTitle = vision?.title || "Our Vision";
     const visionText =
+        vision?.text ||
         blocks.about_vision?.content ||
         "To emerge as a center of excellence in engineering education and research, producing innovative leaders who contribute to the technological and socio-economic development of the nation.";
 
+    const heritageHeading = heritage?.heading || "Our Heritage";
     const heritageText =
+        (Array.isArray(heritage?.paragraphs) && heritage.paragraphs.length > 0
+            ? heritage.paragraphs.join("\n\n")
+            : null) ||
         blocks.about_heritage?.content ||
         `The institution was established in 2002 under the auspices of the Church of South India (CSI), Diocese of South Kerala, as a memorial to the late Rev. John Cox, a revered church leader and educator who dedicated his life to the upliftment of the community through knowledge.\n\nLocated in Kannammoola, adjacent to the Government Medical College in Thiruvananthapuram, the campus provides a vibrant academic atmosphere with modern facilities, laboratories, and a well-stocked library.\n\nOver the past two decades, JCMCSIIT has grown into a respected institution known for its strong placement records, dedicated faculty, and a curriculum that blends traditional engineering fundamentals with emerging technologies like AI, Robotics, and IoT.`;
+
+    const statsList = rawStats && rawStats.length > 0
+        ? rawStats.map((st) => ({
+              label: st.label,
+              value: st.value,
+              icon: STAT_ICONS[st.icon || ""] || Award,
+          }))
+        : [
+              { label: "Established", value: "2009", icon: Calendar },
+              { label: "Faculty Members", value: "130+", icon: Users },
+              { label: "Programs Offered", value: "7", icon: BookOpen },
+              { label: "Campus Acres", value: "15+", icon: Building },
+          ];
 
     return (
         <main className="min-h-screen pt-40 pb-32 bg-white relative">
@@ -38,7 +80,7 @@ export default async function AboutPage() {
                 {/* Hero */}
                 <div className="max-w-4xl mx-auto text-center mb-28">
                     <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight mb-8 text-slate-900 leading-[1.1]">
-                        About JCMCSIIT.
+                        {heroTitle}
                     </h1>
                     <p className="text-slate-500 text-xl md:text-2xl font-medium leading-relaxed max-w-3xl mx-auto">
                         {introText}
@@ -52,7 +94,7 @@ export default async function AboutPage() {
                             <ShieldCheck className="h-8 w-8 text-slate-900" />
                         </div>
                         <h2 className="text-3xl font-bold mb-5 text-slate-900">
-                            Our Mission
+                            {missionTitle}
                         </h2>
                         <p className="text-slate-500 font-medium leading-relaxed text-lg whitespace-pre-line">
                             {missionText}
@@ -63,7 +105,7 @@ export default async function AboutPage() {
                             <Award className="h-8 w-8 text-slate-900" />
                         </div>
                         <h2 className="text-3xl font-bold mb-5 text-slate-900">
-                            Our Vision
+                            {visionTitle}
                         </h2>
                         <p className="text-slate-500 font-medium leading-relaxed text-lg whitespace-pre-line">
                             {visionText}
@@ -73,12 +115,7 @@ export default async function AboutPage() {
 
                 {/* Stats */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-6xl mx-auto mb-32">
-                    {[
-                        { label: "Established", value: "2002", icon: Calendar },
-                        { label: "Faculty Members", value: "130+", icon: Users },
-                        { label: "Programs Offered", value: "7", icon: BookOpen },
-                        { label: "Campus Acres", value: "15+", icon: Building },
-                    ].map((stat, i) => (
+                    {statsList.map((stat, i) => (
                         <div
                             key={i}
                             className="bg-white p-8 rounded-[2rem] border border-slate-200/60 shadow-sm text-center group hover:border-slate-300 hover:shadow-md transition-all duration-300"
@@ -97,7 +134,7 @@ export default async function AboutPage() {
                 {/* History */}
                 <div className="max-w-4xl mx-auto mb-32">
                     <h2 className="text-4xl font-bold mb-10 text-slate-900 text-center">
-                        Our Heritage
+                        {heritageHeading}
                     </h2>
                     <div className="space-y-6 text-slate-600 font-medium text-xl leading-relaxed whitespace-pre-line">
                         {heritageText}

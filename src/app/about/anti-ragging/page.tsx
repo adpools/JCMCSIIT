@@ -9,20 +9,41 @@ export const metadata: Metadata = {
 };
 
 export default async function AntiRaggingPage() {
-  const [cmsPage, helplineBlock] = await Promise.all([
+  const [cmsPage, helplineBlock, masterBlock] = await Promise.all([
     getPublicPageByRoute("/about/anti-ragging").catch(() => null),
     getPublicContentBlock("anti_ragging_helplines").catch(() => null),
+    getPublicContentBlock("page_about_anti_ragging").catch(() => null),
   ]);
 
+  const masterStructured = masterBlock?.structured_data as Record<string, unknown> | undefined;
+  const masterHero = masterStructured?.hero as Record<string, string> | undefined;
+  const masterHelpline = masterStructured?.helpline as Record<string, string> | undefined;
+
   const introText =
+    masterHero?.subtitle ||
     cmsPage?.summary ||
     cmsPage?.subtitle ||
     "JCMCSIIT enforces a strict zero-tolerance policy against ragging of any kind. The safety and dignity of every student is our highest priority.";
 
-  const nationalHelpline = (helplineBlock?.structured_data?.national_helpline as string) || "1800-180-5522";
-  const internalHelpline = (helplineBlock?.structured_data?.internal_helpline as string) || "+91 94969 81555";
-  const internalEmail = (helplineBlock?.structured_data?.internal_email as string) || "principal@jcmcsiit.ac.in";
-  const pdfUrl = (helplineBlock?.structured_data?.pdf_url as string) || "/general/Anti-Ragging-Committee.pdf";
+  const nationalHelpline =
+    masterHelpline?.national_helpline ||
+    (helplineBlock?.structured_data?.national_helpline as string) ||
+    "1800-180-5522";
+
+  const internalHelpline =
+    masterHelpline?.internal_helpline ||
+    (helplineBlock?.structured_data?.internal_helpline as string) ||
+    "+91 94969 81555";
+
+  const internalEmail =
+    masterHelpline?.internal_email ||
+    (helplineBlock?.structured_data?.internal_email as string) ||
+    "principal@jcmcsiit.ac.in";
+
+  const pdfUrl =
+    masterHelpline?.pdf_url ||
+    (helplineBlock?.structured_data?.pdf_url as string) ||
+    "/general/Anti-Ragging-Committee.pdf";
   return (
     <main className="min-h-screen pt-32 pb-24 bg-white relative">
       <div className="container px-4 md:px-6 relative z-10 mx-auto">

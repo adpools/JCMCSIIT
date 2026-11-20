@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, Download, Eye, Info, CheckCircle2 } from 'lucide-react';
-import { getPublicContentBlocks } from '@/lib/cms/content-blocks';
+import { getPublicContentBlocks, getPublicContentBlock } from '@/lib/cms/content-blocks';
 
 export const metadata: Metadata = {
   title: 'Mandatory Disclosure | JCMCSIIT',
@@ -60,15 +60,34 @@ const programs = [
 ];
 
 export default async function MandatoryDisclosurePage() {
-  const blocks = await getPublicContentBlocks([
-    'mandatory_disclosure_note',
-    'mandatory_disclosure_pdf_url',
+  const [blocks, masterBlock] = await Promise.all([
+    getPublicContentBlocks([
+      'mandatory_disclosure_note',
+      'mandatory_disclosure_pdf_url',
+    ]),
+    getPublicContentBlock('page_about_college_mandatory_disclosure'),
   ]);
 
-  const pdfUrl = blocks.mandatory_disclosure_pdf_url?.content || '/documents/mandatory-disclosure.pdf';
+  const masterStructured = masterBlock?.structured_data as Record<string, unknown> | undefined;
+  const masterHero = masterStructured?.hero as Record<string, string> | undefined;
+
+  const pdfUrl =
+    masterHero?.pdf_url ||
+    blocks.mandatory_disclosure_pdf_url?.content ||
+    '/documents/mandatory-disclosure.pdf';
+
   const noticeNote =
+    masterHero?.notice_note ||
     blocks.mandatory_disclosure_note?.content ||
     'This disclosure is updated periodically as per AICTE guidelines. For the official document, download the PDF below.';
+
+  const disclosureSections = Array.isArray(masterStructured?.sections) && masterStructured.sections.length > 0
+    ? (masterStructured.sections as typeof defaultDisclosureSections)
+    : defaultDisclosureSections;
+
+  const programList = Array.isArray(masterStructured?.programs) && masterStructured.programs.length > 0
+    ? (masterStructured.programs as typeof programs)
+    : programs;
 
   return (
     <main className="min-h-screen pt-32 pb-24 bg-slate-50">
@@ -128,7 +147,7 @@ export default async function MandatoryDisclosurePage() {
 
         {/* Info Sections Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
-          {defaultDisclosureSections.map((section, si) => (
+          {disclosureSections.map((section, si) => (
             <div key={si} className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
               <div className="flex items-center gap-3 px-6 py-5 border-b border-slate-100">
                 <div className="w-1.5 h-5 bg-blue-600 rounded-full shrink-0" />
@@ -155,7 +174,7 @@ export default async function MandatoryDisclosurePage() {
             <div className="w-1.5 h-5 bg-blue-600 rounded-full shrink-0" />
             <h2 className="font-bold text-slate-900">AICTE Approved Programmes</h2>
             <span className="ml-auto text-xs font-semibold text-slate-400 bg-slate-100 px-3 py-1 rounded-full">
-              {programs.length} Programmes
+              {programList.length} Programmes
             </span>
           </div>
           <div className="overflow-x-auto">
@@ -168,7 +187,7 @@ export default async function MandatoryDisclosurePage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {programs.map((p, idx) => (
+                {programList.map((p, idx) => (
                   <tr key={idx} className="hover:bg-slate-50/50 transition-colors">
                     <td className="py-4 px-6 font-semibold text-slate-800 text-sm">{p.name}</td>
                     <td className="py-4 px-6 text-slate-500 text-xs font-mono">{p.code}</td>

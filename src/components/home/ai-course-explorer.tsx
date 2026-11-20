@@ -55,10 +55,20 @@ export interface AICourseExplorerProps {
     category?: string;
     overview?: string;
   }> | null;
+  settings?: {
+    badge?: string;
+    heading?: string;
+    subheading?: string;
+    search_placeholder?: string;
+  } | null;
 }
 
-export function AICourseExplorer({ courses: initialCourses }: AICourseExplorerProps = {}) {
+export function AICourseExplorer({ courses: initialCourses, settings }: AICourseExplorerProps = {}) {
   const [query, setQuery] = useState("");
+  const badge = settings?.badge || "Intelligence Engine";
+  const heading = settings?.heading || "B.Tech Programs.";
+  const subheading = settings?.subheading || "Explore our B.Tech engineering disciplines or use our intelligence engine to find your perfect match.";
+  const placeholder = settings?.search_placeholder || "e.g. I want to build medical robots or design AI systems...";
 
   const activeCourses = initialCourses && initialCourses.length > 0
     ? initialCourses.map((c) => {
@@ -91,13 +101,13 @@ export function AICourseExplorer({ courses: initialCourses }: AICourseExplorerPr
             className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-white border border-slate-200/60 shadow-sm mb-6 text-slate-700"
           >
             <Sparkles className="h-3.5 w-3.5 text-primary" />
-            <span className="text-xs font-semibold uppercase tracking-widest text-slate-600">Intelligence Engine</span>
+            <span className="text-xs font-semibold uppercase tracking-widest text-slate-600">{badge}</span>
           </motion.div>
           <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6 text-slate-900" style={{ fontFamily: "var(--font-heading)" }}>
-            B.Tech Programs.
+            {heading}
           </h2>
           <p className="text-slate-500 max-w-2xl text-lg md:text-xl font-editorial leading-relaxed">
-            Explore our B.Tech engineering disciplines or use our intelligence engine to find your perfect match.
+            {subheading}
           </p>
         </div>
 
@@ -107,7 +117,7 @@ export function AICourseExplorer({ courses: initialCourses }: AICourseExplorerPr
               <Search className="h-5 w-5 text-slate-400 mr-2 shrink-0" />
               <input
                 type="text"
-                placeholder="e.g. I want to build medical robots or design AI systems..."
+                placeholder={placeholder}
                 className="w-full bg-transparent border-none outline-none text-base md:text-lg p-3 text-slate-900 placeholder:text-slate-400 font-medium"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}

@@ -3,8 +3,9 @@
 import { ParallaxImage } from "@/components/ui/parallax-image";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import type { PublicContentBlock } from "@/lib/cms/content-blocks";
 
-const campusLifeData = [
+const defaultCampusLifeData = [
   {
     id: 1,
     title: "Student Life",
@@ -31,21 +32,42 @@ const campusLifeData = [
   },
 ];
 
-export function CampusLifeGrid() {
+interface CampusLifeGridProps {
+  block?: PublicContentBlock | null;
+}
+
+export function CampusLifeGrid({ block }: CampusLifeGridProps = {}) {
+  const structured = (block?.structured_data as {
+    heading?: string;
+    subheading?: string;
+    items?: Array<{
+      id: number | string;
+      title: string;
+      description: string;
+      linkText: string;
+      linkHref: string;
+      image: string;
+    }>;
+  }) || null;
+
+  const heading = structured?.heading || "Campus Life";
+  const subheading = structured?.subheading || "Building a vibrant community of creative and accomplished people from around the world";
+  const items = structured?.items && structured.items.length > 0 ? structured.items : defaultCampusLifeData;
+
   return (
     <section className="py-24 bg-white relative z-20">
       <div className="container mx-auto px-4 md:px-8 max-w-7xl">
         <div className="flex flex-col items-center text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-4 text-slate-900" style={{ fontFamily: "var(--font-heading)" }}>
-            Campus Life
+            {heading}
           </h2>
           <p className="text-slate-600 text-lg md:text-xl max-w-2xl font-editorial">
-            Building a vibrant community of creative and accomplished people from around the world
+            {subheading}
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
-          {campusLifeData.map((item) => (
+          {items.map((item) => (
             <div key={item.id} className="flex flex-col group">
               <div className="relative w-full aspect-[3/2] mb-6 overflow-hidden bg-slate-100">
                 <ParallaxImage

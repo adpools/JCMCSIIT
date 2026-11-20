@@ -27,7 +27,7 @@ export default function Page() {
 <p className="mb-4">The Alumni of the college were formed to provide a forum to bring together the former students of the college for the overall development of the College.</p>
 <p className="mb-4">Patron</p>
 <p className="mb-4">:</p>
-<p className="mb-4">Dr. Anshad A.S , Principal</p>
+<p className="mb-4">Dr. Kim J. Seelan, Principal</p>
 <p className="mb-4">Vice President</p>
 <p className="mb-4">:</p>
 <p className="mb-4">Dr. J Sheeba Jeba Malar, Vice Principal</p>

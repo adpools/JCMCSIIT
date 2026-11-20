@@ -1,13 +1,21 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, Navigation, Train, Bus, Car, Plane, MapPin, ExternalLink } from 'lucide-react';
+import { getPublicContentBlock } from '@/lib/cms/content-blocks';
 
 export const metadata: Metadata = {
   title: 'Route Map | JCMCSIIT',
   description: 'How to reach John Cox Memorial C.S.I Institute of Technology, Kannammoola, Thiruvananthapuram — by road, rail, and air.',
 };
 
-const routes = [
+const MODE_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  Train,
+  Bus,
+  Car,
+  Plane,
+};
+
+const defaultRoutes = [
   {
     icon: Train,
     color: 'blue',
@@ -66,7 +74,30 @@ const routes = [
   },
 ];
 
-export default function RouteMapPage() {
+export default async function RouteMapPage() {
+  const block = await getPublicContentBlock('page_about_campus_overview_route_map');
+  const structured = block?.structured_data as Record<string, unknown> | undefined;
+
+  const hero = structured?.hero as Record<string, string> | undefined;
+  const rawRoutes = (structured?.routes as Array<{ mode: string; steps: string[]; icon?: string }>) || null;
+
+  const badge = hero?.badge || 'Route Map';
+  const heading = hero?.title || 'How to Reach Us';
+  const subtitle =
+    hero?.subtitle ||
+    'JCMCSIIT is centrally located in Thiruvananthapuram, well-connected by road, rail, and air from across Kerala and beyond.';
+
+  const routes = rawRoutes && rawRoutes.length > 0
+    ? rawRoutes.map((rt, idx) => ({
+        icon: MODE_ICONS[rt.icon || ''] || (idx === 0 ? Train : idx === 1 ? Bus : idx === 2 ? Car : Plane),
+        color: idx === 0 ? 'blue' : idx === 1 ? 'emerald' : idx === 2 ? 'violet' : 'amber',
+        iconBg: idx === 0 ? 'bg-blue-50' : idx === 1 ? 'bg-emerald-50' : idx === 2 ? 'bg-violet-50' : 'bg-amber-50',
+        iconColor: idx === 0 ? 'text-blue-600' : idx === 1 ? 'text-emerald-600' : idx === 2 ? 'text-violet-600' : 'text-amber-600',
+        badge: idx === 0 ? 'bg-blue-100 text-blue-700 border-blue-200' : idx === 1 ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : idx === 2 ? 'bg-violet-100 text-violet-700 border-violet-200' : 'bg-amber-100 text-amber-700 border-amber-200',
+        mode: rt.mode,
+        steps: rt.steps,
+      }))
+    : defaultRoutes;
   return (
     <main className="min-h-screen pt-32 pb-24 bg-slate-50">
       <div className="w-full max-w-screen-xl mx-auto px-4 md:px-8">
@@ -82,13 +113,13 @@ export default function RouteMapPage() {
         <div className="text-center max-w-3xl mx-auto mb-14">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-blue-200 bg-blue-50 mb-6">
             <Navigation className="w-4 h-4 text-blue-600" />
-            <span className="text-sm font-bold text-blue-700 uppercase tracking-widest">Route Map</span>
+            <span className="text-sm font-bold text-blue-700 uppercase tracking-widest">{badge}</span>
           </div>
           <h1 className="text-4xl md:text-6xl font-black tracking-tight text-slate-900 mb-5">
-            How to <span className="text-blue-600">Reach Us</span>
+            {heading}
           </h1>
           <p className="text-slate-500 text-lg leading-relaxed">
-            JCMCSIIT is centrally located in Thiruvananthapuram, well-connected by road, rail, and air from across Kerala and beyond.
+            {subtitle}
           </p>
         </div>
 

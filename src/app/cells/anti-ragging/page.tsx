@@ -29,7 +29,7 @@ export default function Page() {
 <p className="mb-4">Anti-Ragging Committee</p>
 <p className="mb-4">Chairman</p>
 <p className="mb-4">:</p>
-<p className="mb-4">Dr. Anshad A.S, Principal (9447280340)</p>
+<p className="mb-4">Dr. Kim J. Seelan, Principal (9447280340)</p>
 <p className="mb-4">Convener</p>
 <p className="mb-4">:</p>
 <p className="mb-4">Dr. Sanjit J (HOD, ME) (9388898026)</p>

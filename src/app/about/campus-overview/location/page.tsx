@@ -1,13 +1,21 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
 import { ArrowLeft, MapPin, Clock, Navigation, Train, Bus, Car, Phone, ExternalLink, Building2, Lightbulb, Users, Trophy, Heart, ShieldCheck } from 'lucide-react';
+import { getPublicContentBlock } from '@/lib/cms/content-blocks';
 
 export const metadata: Metadata = {
   title: 'Campus Location | JCMCSIIT',
   description: 'Campus location, address and how to reach John Cox Memorial C.S.I Institute of Technology, Kannammoola, Thiruvananthapuram.',
 };
 
-const landmarks = [
+const LANDMARK_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
+  Train,
+  Bus,
+  Car,
+  MapPin,
+};
+
+const defaultLandmarks = [
   { icon: Train, label: 'Pettah Railway Station',          distance: '3 km',  dir: 'South-West' },
   { icon: Train, label: 'Thiruvananthapuram Central Stn',  distance: '5 km',  dir: 'South'      },
   { icon: Bus,   label: 'KSRTC Central Bus Station',       distance: '5 km',  dir: 'South'      },
@@ -16,7 +24,28 @@ const landmarks = [
   { icon: Car,   label: 'Technopark Phase I',              distance: '8 km',  dir: 'West'       },
 ];
 
-export default function CampusLocationPage() {
+export default async function CampusLocationPage() {
+  const block = await getPublicContentBlock('page_about_campus_overview_location');
+  const structured = block?.structured_data as Record<string, unknown> | undefined;
+
+  const hero = structured?.hero as Record<string, string> | undefined;
+  const rawLandmarks = (structured?.landmarks as Array<{ label: string; distance: string; dir: string; icon?: string }>) || null;
+
+  const badge = hero?.badge || 'Campus Overview';
+  const heading = hero?.title || 'Engineering the Intelligence of Tomorrow';
+  const subtitle =
+    hero?.subtitle ||
+    'John Cox Memorial CSI Institute of Technology (JIT) is situated at Kannammoola, Thiruvananthapuram, in a serene and academically enriching environment that fosters learning, innovation, research, and holistic development. Strategically located on the Kannammoola–Medical College Road, the campus enjoys excellent connectivity to major transportation hubs and important landmarks, making it easily accessible for students, faculty, and visitors.';
+
+  const landmarks = rawLandmarks && rawLandmarks.length > 0
+    ? rawLandmarks.map((lm) => ({
+        icon: LANDMARK_ICONS[lm.icon || ''] || Car,
+        label: lm.label,
+        distance: lm.distance,
+        dir: lm.dir,
+      }))
+    : defaultLandmarks;
+
   return (
     <main className="min-h-screen pt-32 pb-24 bg-slate-50">
       <div className="w-full max-w-screen-xl mx-auto px-4 md:px-8">
@@ -32,13 +61,13 @@ export default function CampusLocationPage() {
         <div className="text-center max-w-4xl mx-auto mb-12">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-blue-200 bg-blue-50 mb-6">
             <MapPin className="w-4 h-4 text-blue-600" />
-            <span className="text-sm font-bold text-blue-700 uppercase tracking-widest">Campus Overview</span>
+            <span className="text-sm font-bold text-blue-700 uppercase tracking-widest">{badge}</span>
           </div>
           <h1 className="text-4xl md:text-6xl font-black tracking-tight text-slate-900 mb-6">
-            Engineering the <span className="text-blue-600">Intelligence of Tomorrow</span>
+            {heading}
           </h1>
           <p className="text-xl text-slate-600 leading-relaxed max-w-3xl mx-auto">
-            <strong className="text-slate-900">John Cox Memorial CSI Institute of Technology (JIT)</strong> is situated at Kannammoola, Thiruvananthapuram, in a serene and academically enriching environment that fosters learning, innovation, research, and holistic development. Strategically located on the Kannammoola–Medical College Road, the campus enjoys excellent connectivity to major transportation hubs and important landmarks, making it easily accessible for students, faculty, and visitors.
+            {subtitle}
           </p>
         </div>
 

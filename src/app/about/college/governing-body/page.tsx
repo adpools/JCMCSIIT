@@ -2,7 +2,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft, Building2, CheckCircle2, Crown, Shield, BookOpen } from 'lucide-react';
-import { getPublicContentBlocks } from '@/lib/cms/content-blocks';
+import { getPublicContentBlocks, getPublicContentBlock } from '@/lib/cms/content-blocks';
 import { getPublicPageByRoute } from '@/lib/cms/pages';
 
 export const metadata: Metadata = {
@@ -23,7 +23,7 @@ const defaultMembers = [
   { sl: 10, name: 'Prof. Dr. Shalij P.R',            designation: 'DTE',             role: 'Govt. of Kerala · Member nominated by State',  badge: 'Govt.',      badgeColor: 'orange'  },
   { sl: 11, name: 'Prof. Dr. Dorairangaswamy',       designation: 'Member',          role: 'Member nominated by STT',                      badge: 'STT Member', badgeColor: 'blue'    },
   { sl: 12, name: 'Prof. Dr. SasiKumaran Nair',      designation: 'Member',          role: 'Member nominated by STT',                      badge: 'STT Member', badgeColor: 'blue'    },
-  { sl: 13, name: 'Dr. Anshad A.S',                  designation: 'Principal',       role: 'JCMCSIIT · Member Secretary',                  badge: 'Secretary',  badgeColor: 'rose',    image: '/Faculty/Others/Dr.Anshad.A.S.jpg' },
+  { sl: 13, name: 'Dr. Kim J. Seelan',               designation: 'Principal',       role: 'JCMCSIIT · Member Secretary',                  badge: 'Secretary',  badgeColor: 'rose',    image: '/images/principal image.jpeg' },
 ];
 
 const defaultFunctions = [
@@ -53,16 +53,21 @@ const avatarColors = [
 ];
 
 export default async function GoverningBodyPage() {
-  const [blocks, cmsPage] = await Promise.all([
+  const [blocks, masterBlock, cmsPage] = await Promise.all([
     getPublicContentBlocks([
       'governing_body_functions',
       'governing_body_intro',
       'governing_body_roster',
     ]),
+    getPublicContentBlock('page_about_college_governing_body'),
     getPublicPageByRoute('/about/college/governing-body'),
   ]);
 
-  const rawMembers = Array.isArray(blocks.governing_body_roster?.structured_data?.members)
+  const masterStructured = masterBlock?.structured_data as Record<string, unknown> | undefined;
+
+  const rawMembers = Array.isArray(masterStructured?.members)
+    ? (masterStructured.members as Array<{ sl?: number; name?: string; designation?: string; role?: string; badge?: string; badgeColor?: string; image?: string }>)
+    : Array.isArray(blocks.governing_body_roster?.structured_data?.members)
     ? (blocks.governing_body_roster.structured_data.members as Array<{ sl?: number; name?: string; designation?: string; role?: string; badge?: string; badgeColor?: string; image?: string }>)
     : null;
 

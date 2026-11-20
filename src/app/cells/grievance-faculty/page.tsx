@@ -27,7 +27,7 @@ export default function Page() {
 <p className="mb-4">Members</p>
 <p className="mb-4">Chairman</p>
 <p className="mb-4">:</p>
-<p className="mb-4">Dr. Anshad A.S, Principal</p>
+<p className="mb-4">Dr. Kim J. Seelan, Principal</p>
 <p className="mb-4">Convener</p>
 <p className="mb-4">:</p>
 <p className="mb-4">Mrs. Sreeletha L, HOD, CE</p>

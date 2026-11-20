@@ -6,6 +6,10 @@ import type { PublicNewsItem } from "@/lib/cms/news";
 
 interface CampusNewsProps {
   news?: PublicNewsItem[] | null;
+  settings?: {
+    heading?: string;
+    subheading?: string;
+  } | null;
 }
 
 type NewsItem = {
@@ -78,7 +82,10 @@ const newsItems: NewsItem[] = [
   },
 ];
 
-export function CampusNews({ news }: CampusNewsProps) {
+export function CampusNews({ news, settings }: CampusNewsProps) {
+  const heading = settings?.heading || "Campus News";
+  const subheading = settings?.subheading || "Stories about people, research, and innovation across JCMCSIIT";
+
   // Map dynamic CMS news items if available
   const mappedCms: NewsItem[] = (news || []).map((item, idx) => ({
     id: item.id,
@@ -107,10 +114,10 @@ export function CampusNews({ news }: CampusNewsProps) {
       <div className="container mx-auto px-4 md:px-8 max-w-7xl">
         <div className="flex flex-col items-center text-center mb-16">
           <h2 className="text-4xl md:text-5xl font-bold tracking-tight mb-4 text-slate-900" style={{ fontFamily: "var(--font-heading)" }}>
-            Campus News
+            {heading}
           </h2>
           <p className="text-slate-600 text-lg md:text-xl font-editorial">
-            Stories about people, research, and innovation across JCMCSIIT
+            {subheading}
           </p>
         </div>
 

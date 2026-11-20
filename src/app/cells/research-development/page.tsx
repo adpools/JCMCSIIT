@@ -36,7 +36,7 @@ export default function Page() {
 <p className="mb-4">Name & Designation</p>
 <p className="mb-4">1</p>
 <p className="mb-4">:</p>
-<p className="mb-4">Dr. Anshad A.S , Principal - Chairperson</p>
+<p className="mb-4">Dr. Kim J. Seelan , Principal - Chairperson</p>
 <p className="mb-4">2</p>
 <p className="mb-4">:</p>
 <p className="mb-4">Dr. Lim J.Seelan Prof ECE - Coordinator</p>

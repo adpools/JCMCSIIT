@@ -7,7 +7,7 @@ export const metadata: Metadata = {
 };
 
 const cgpuTeam = [
-  { role: 'Chair Person', name: 'Dr. Anshad A.S', extra: 'Principal' },
+  { role: 'Chair Person', name: 'Dr. Kim J. Seelan', extra: 'Principal' },
   { role: 'Placement Officer', name: 'Mr. Vishnu Kumar S', extra: '9447144512' },
   { role: 'Assistant Placement Officer', name: 'Mrs. Anu R John', extra: 'AP, EEE · 9207661376' },
   { role: 'Training Officer', name: 'Mrs. Tintu S S', extra: 'AP, ECE · 9562556431' },

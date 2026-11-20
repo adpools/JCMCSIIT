@@ -7,6 +7,10 @@ import type { PublicEventItem } from "@/lib/cms/events";
 
 interface UpcomingEventsProps {
   events?: PublicEventItem[] | null;
+  settings?: {
+    heading?: string;
+    subheading?: string;
+  } | null;
 }
 
 type EventCardItem = {
@@ -80,7 +84,9 @@ function parseDateText(dateText?: string | null) {
   return { month: "TBA", day: "TBA" };
 }
 
-export function UpcomingEvents({ events }: UpcomingEventsProps) {
+export function UpcomingEvents({ events, settings }: UpcomingEventsProps) {
+  const heading = settings?.heading || "Upcoming Events";
+  const subheading = settings?.subheading || "Join our vibrant academic and cultural gatherings";
   const mappedCms: EventCardItem[] = (events || []).map((ev) => {
     const { month, day } = parseDateText(ev.display_date_text);
     const isGraduation = ev.slug === GRADUATION_EVENT.slug || ev.poster_url === GRADUATION_EVENT.poster;
@@ -119,9 +125,12 @@ export function UpcomingEvents({ events }: UpcomingEventsProps) {
     <section className="py-24 bg-slate-50 relative z-20 border-t border-slate-100">
       <div className="container mx-auto px-4 md:px-8 max-w-7xl">
         <div className="flex flex-col items-center text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-slate-900" style={{ fontFamily: "var(--font-heading)" }}>
-            Upcoming Events
+          <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-slate-900 mb-4" style={{ fontFamily: "var(--font-heading)" }}>
+            {heading}
           </h2>
+          <p className="text-slate-600 text-lg md:text-xl font-editorial">
+            {subheading}
+          </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">

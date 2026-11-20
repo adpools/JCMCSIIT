@@ -107,9 +107,15 @@ export interface DiplomaProgrammesProps {
     description?: string;
     overview?: string;
   }> | null;
+  settings?: {
+    heading?: string;
+    subheading?: string;
+  } | null;
 }
 
-export function DiplomaProgrammes({ courses: initialCourses }: DiplomaProgrammesProps = {}) {
+export function DiplomaProgrammes({ courses: initialCourses, settings }: DiplomaProgrammesProps = {}) {
+  const heading = settings?.heading || "Diploma Programs";
+  const subheading = settings?.subheading || "SBTE-approved diploma courses designed to build practical engineering skills, innovation, and career readiness.";
   const activeCourses = initialCourses && initialCourses.length > 0
     ? initialCourses.map((c) => {
         const slug = (c.slug || c.id || "").toLowerCase();
@@ -145,7 +151,7 @@ export function DiplomaProgrammes({ courses: initialCourses }: DiplomaProgrammes
             transition={{ duration: 0.6 }}
             className="text-4xl md:text-5xl font-black text-slate-900 tracking-tight mb-4"
           >
-            Diploma Programs
+            {heading}
           </motion.h2>
           <motion.p 
             initial={{ opacity: 0, y: 20 }}
@@ -154,7 +160,7 @@ export function DiplomaProgrammes({ courses: initialCourses }: DiplomaProgrammes
             transition={{ duration: 0.6, delay: 0.1 }}
             className="text-lg text-slate-600"
           >
-            SBTE-approved diploma courses designed to build practical engineering skills, innovation, and career readiness.
+            {subheading}
           </motion.p>
         </div>
 

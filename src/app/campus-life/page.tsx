@@ -1,6 +1,7 @@
 import { Metadata } from "next";
 import { Wifi, Utensils, ShieldCheck, Dumbbell, BookOpen, Bus } from "lucide-react";
 import { getPublicPageByRoute } from "@/lib/cms/pages";
+import { getPublicContentBlock } from "@/lib/cms/content-blocks";
 
 export const metadata: Metadata = {
   title: "Campus Life | JCMCSIIT",
@@ -17,10 +18,16 @@ const facilities = [
 ];
 
 export default async function CampusLifePage() {
-  const cmsPage = await getPublicPageByRoute("/campus-life");
+  const [cmsPage, block] = await Promise.all([
+    getPublicPageByRoute("/campus-life").catch(() => null),
+    getPublicContentBlock("page_campus_life").catch(() => null),
+  ]);
 
-  const title = cmsPage?.title || "Campus Life.";
-  const subtitle = cmsPage?.subtitle || cmsPage?.summary || "A modern, well-equipped campus designed to inspire learning, collaboration, and personal growth.";
+  const structured = (block?.structured_data as Record<string, unknown>) || {};
+  const hero = (structured.hero as Record<string, string>) || {};
+
+  const title = hero.title || cmsPage?.title || "Campus Life.";
+  const subtitle = hero.subtitle || cmsPage?.subtitle || cmsPage?.summary || "A modern, well-equipped campus designed to inspire learning, collaboration, and personal growth.";
   return (
     <main className="min-h-screen pt-32 pb-24 bg-white relative">
       <div className="container px-4 md:px-6 relative z-10 mx-auto">

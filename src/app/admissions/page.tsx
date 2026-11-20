@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { Calendar, FileText } from "lucide-react";
 import Link from "next/link";
-import { getPublicContentBlocks } from "@/lib/cms/content-blocks";
+import { getPublicContentBlocks, getPublicContentBlock } from "@/lib/cms/content-blocks";
 import { getPublicPageByRoute } from "@/lib/cms/pages";
 
 export const metadata: Metadata = {
@@ -30,7 +30,7 @@ const defaultSteps = [
 ];
 
 export default async function AdmissionsPage() {
-    const [page, blocks] = await Promise.all([
+    const [page, blocks, mainBlock] = await Promise.all([
         getPublicPageByRoute("/admissions").catch(() => null),
         getPublicContentBlocks([
             "admissions_hero_title",
@@ -39,18 +39,26 @@ export default async function AdmissionsPage() {
             "admissions_process_steps",
             "admission_helpline",
         ]).catch((): Record<string, import("@/lib/cms/content-blocks").PublicContentBlock> => ({})),
+        getPublicContentBlock("page_admissions").catch(() => null),
     ]);
 
+    const mainStructured = (mainBlock?.structured_data as Record<string, unknown>) || {};
+    const mainHero = (mainStructured.hero as Record<string, string>) || {};
+
     const heroTitle =
+        mainHero.title ||
         page?.title ||
         blocks.admissions_hero_title?.content ||
         "Your Future Starts Here.";
     const heroSub =
+        mainHero.subtitle ||
         page?.seo_description ||
         blocks.admissions_hero_sub?.content ||
         "Join a premium, AI-native institution that guarantees an industry-ready career and empowers you to build the intelligent systems of tomorrow.";
 
-    const rawSteps = Array.isArray(blocks.admissions_process_steps?.structured_data?.steps)
+    const rawSteps = Array.isArray(mainStructured.steps)
+        ? (mainStructured.steps as Array<{ title?: string; desc?: string; description?: string }>)
+        : Array.isArray(blocks.admissions_process_steps?.structured_data?.steps)
         ? (blocks.admissions_process_steps.structured_data.steps as Array<{ title?: string; desc?: string; description?: string }>)
         : null;
 

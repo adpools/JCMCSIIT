@@ -27,7 +27,7 @@ export default function Page() {
 <p className="mb-4">Physical education has an important role in day todays life and it greatly affects an individual&apos;s life style and healthy. It also helps to improve the academic performance of student. Accordingly the department provides training to the student&apos;s and conducts various sports and games for staff and students every year in the college. The department also organizes inter house competitions and provides opportunities to the students to participate in inter college level and University.</p>
 <p className="mb-4">Chair Person</p>
 <p className="mb-4">:</p>
-<p className="mb-4">Dr. Anshad A.S, Principal</p>
+<p className="mb-4">Dr. Kim J. Seelan, Principal</p>
 <p className="mb-4">Convener</p>
 <p className="mb-4">:</p>
 <p className="mb-4">Mr. Vidhu Krishnan S, Phy. Education</p>

@@ -80,10 +80,12 @@ const facilityCards = [
 ];
 
 export default async function FacilitiesPage() {
-    const [cmsPage, block] = await Promise.all([
-        getPublicPageByRoute("/facilities"),
-        getPublicContentBlock("facilities_overview"),
+    const [cmsPage, blockPrimary, blockSecondary] = await Promise.all([
+        getPublicPageByRoute("/facilities").catch(() => null),
+        getPublicContentBlock("page_facilities").catch(() => null),
+        getPublicContentBlock("facilities_overview").catch(() => null),
     ]);
+    const block = blockPrimary || blockSecondary;
 
     const title = cmsPage?.title || "Campus Facilities";
     const subtitle =

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 const defaultMembers = [
-  { role: "Chairperson", name: "Prof. Dr. Anshad A S, Ph. D", title: "(Principal)" },
+  { role: "Chairperson", name: "Dr. Kim J. Seelan", title: "(Principal)" },
   { role: "Coordinator", name: "Mrs. Sreelatha", title: "(HoD CE)" },
   { role: "Teacher Representative", name: "Mr. Vishnukumar S", title: "(HoD CSE)" },
   { role: "Teacher Representative", name: "Dr. Sheeba Jeba Malar", title: "(HoD EEE)" },
@@ -25,12 +25,18 @@ const defaultMembers = [
 ];
 
 export default async function IQACPage() {
-  const [cmsPage, rosterBlock] = await Promise.all([
+  const [cmsPage, rosterBlock, masterBlock] = await Promise.all([
     getPublicPageByRoute("/about/iqac").catch(() => null),
     getPublicContentBlock("iqac_committee_roster").catch(() => null),
+    getPublicContentBlock("page_about_iqac").catch(() => null),
   ]);
 
-  const rawMembers = Array.isArray(rosterBlock?.structured_data?.members)
+  const masterStructured = masterBlock?.structured_data as Record<string, unknown> | undefined;
+  const masterHero = masterStructured?.hero as Record<string, string> | undefined;
+
+  const rawMembers = Array.isArray(masterStructured?.members)
+    ? (masterStructured.members as Array<{ role?: string; name?: string; title?: string }>)
+    : Array.isArray(rosterBlock?.structured_data?.members)
     ? (rosterBlock.structured_data.members as Array<{ role?: string; name?: string; title?: string }>)
     : null;
 
@@ -43,6 +49,7 @@ export default async function IQACPage() {
     : defaultMembers;
 
   const introText =
+    masterHero?.subtitle ||
     cmsPage?.summary ||
     cmsPage?.subtitle ||
     "Committed to continuous improvement in the entire operations of the institution, ensuring that quality becomes the defining element of our education system.";

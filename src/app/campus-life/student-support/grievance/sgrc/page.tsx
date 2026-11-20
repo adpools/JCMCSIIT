@@ -27,7 +27,7 @@ export default function Page() {
 <p className="mb-4">This committee is constituted to address the grievances of students and to consider their appeals on any decisions made by the College.</p>
 <p className="mb-4">Chair Person</p>
 <p className="mb-4">:</p>
-<p className="mb-4">Dr. Anshad A.S, Principal JIT</p>
+<p className="mb-4">Dr. Kim J. Seelan, Principal JIT</p>
 <p className="mb-4">Convener</p>
 <p className="mb-4">:</p>
 <p className="mb-4">Ms. Beena Thampy, AP H&S</p>

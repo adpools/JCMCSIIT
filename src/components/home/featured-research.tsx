@@ -4,8 +4,29 @@ import { motion } from "framer-motion";
 import { ParallaxImage } from "@/components/ui/parallax-image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import type { PublicContentBlock } from "@/lib/cms/content-blocks";
 
-export function FeaturedResearch() {
+interface FeaturedResearchProps {
+  block?: PublicContentBlock | null;
+}
+
+export function FeaturedResearch({ block }: FeaturedResearchProps = {}) {
+  const structured = (block?.structured_data as {
+    badge?: string;
+    title?: string;
+    subtitle?: string;
+    linkText?: string;
+    linkHref?: string;
+    image?: string;
+  }) || null;
+
+  const badge = structured?.badge || "Innovation Labs";
+  const title = structured?.title || "Pioneering the next era of computation.";
+  const subtitle = structured?.subtitle || "Our newly established Quantum Computing and AI research centers are pushing the boundaries of what is possible, collaborating directly with global tech giants.";
+  const linkText = structured?.linkText || "Discover our research initiatives";
+  const linkHref = structured?.linkHref || "/research";
+  const image = structured?.image || "/campus/featured_research.png";
+
   return (
     <section className="py-24 bg-white">
       <div className="container mx-auto px-4 md:px-8 max-w-7xl">
@@ -20,20 +41,26 @@ export function FeaturedResearch() {
               transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             >
               <span className="inline-block px-3 py-1 bg-white/10 text-white border border-white/20 rounded-full text-xs font-bold uppercase tracking-widest mb-6">
-                Innovation Labs
+                {badge}
               </span>
               <h2 className="text-4xl md:text-5xl font-bold text-white leading-tight mb-6" style={{ fontFamily: "var(--font-heading)" }}>
-                Pioneering the next era of <span className="italic font-editorial text-white/90">computation.</span>
+                {title.includes("computation") ? (
+                  <>
+                    Pioneering the next era of <span className="italic font-editorial text-white/90">computation.</span>
+                  </>
+                ) : (
+                  title
+                )}
               </h2>
               <p className="text-white/80 text-lg md:text-xl font-editorial leading-relaxed mb-10 max-w-lg">
-                Our newly established Quantum Computing and AI research centers are pushing the boundaries of what is possible, collaborating directly with global tech giants.
+                {subtitle}
               </p>
               
               <Link
-                href="/research"
+                href={linkHref}
                 className="group inline-flex items-center text-white font-bold text-lg hover:text-white/80 transition-colors"
               >
-                Discover our research initiatives
+                {linkText}
                 <ArrowRight className="ml-2 h-5 w-5 transition-transform duration-500 group-hover:translate-x-2" />
               </Link>
             </motion.div>
@@ -42,8 +69,8 @@ export function FeaturedResearch() {
           {/* Image */}
           <div className="w-full lg:w-1/2 relative min-h-[400px] lg:min-h-full">
             <ParallaxImage
-              src="/campus/featured_research.png"
-              alt="Quantum Computing Research Lab"
+              src={image}
+              alt={title}
               fill
               imageClassName=""
               sizes="(max-width: 1024px) 100vw, 50vw"

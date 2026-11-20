@@ -27,7 +27,7 @@ export default function Page() {
 <p className="mb-4">The Administrative College Council meeting held on 24th September 2024 decided to reconstitute the Women Empowerment Cell as follows:</p>
 <p className="mb-4">Chairperson</p>
 <p className="mb-4">:</p>
-<p className="mb-4">Dr. Anshad A S (Principal)</p>
+<p className="mb-4">Dr. Kim J. Seelan (Principal)</p>
 <p className="mb-4">Convener</p>
 <p className="mb-4">:</p>
 <p className="mb-4">Mrs.Tintu S S (Asst. Prof - ECE)</p>

@@ -6,6 +6,10 @@ import type { PublicGalleryItem } from "@/lib/cms/gallery";
 
 interface JitCampusGalleryProps {
   gallery?: PublicGalleryItem[] | null;
+  settings?: {
+    heading?: string;
+    subheading?: string;
+  } | null;
 }
 
 type GalleryImage = {
@@ -25,7 +29,9 @@ const galleryImages: GalleryImage[] = [
   { id: 8, src: "/campus/cl_student_life_1779730901783.png", alt: "JIT Campus Student Life" },
 ];
 
-export function JitCampusGallery({ gallery }: JitCampusGalleryProps) {
+export function JitCampusGallery({ gallery, settings }: JitCampusGalleryProps) {
+  const heading = settings?.heading || "JIT Campus";
+  const subheading = settings?.subheading || "";
   const mappedCms: GalleryImage[] = (gallery || []).map((img, idx) => ({
     id: img.id || `cms-${idx}`,
     src: img.image_url,
@@ -48,8 +54,13 @@ export function JitCampusGallery({ gallery }: JitCampusGalleryProps) {
       <div className="container mx-auto px-4 md:px-8 max-w-7xl">
         <div className="mb-12">
           <h2 className="text-3xl md:text-4xl font-bold text-[#1c4762]" style={{ fontFamily: "var(--font-heading)" }}>
-            JIT Campus
+            {heading}
           </h2>
+          {subheading && (
+            <p className="text-slate-600 text-lg md:text-xl font-editorial mt-2">
+              {subheading}
+            </p>
+          )}
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">

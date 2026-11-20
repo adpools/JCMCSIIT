@@ -65,12 +65,18 @@ const defaultOnlineAccessPortals = [
 ];
 
 export default async function LibraryPage() {
-  const [cmsPage, portalBlock] = await Promise.all([
+  const [cmsPage, libraryBlock, portalBlock] = await Promise.all([
     getPublicPageByRoute("/facilities/library").catch(() => null),
+    getPublicContentBlock("page_facilities_library").catch(() => null),
     getPublicContentBlock("library_portal_links").catch(() => null),
   ]);
 
-  const rawPortals = Array.isArray(portalBlock?.structured_data?.portals)
+  const libraryStructured = (libraryBlock?.structured_data as Record<string, unknown>) || {};
+  const libraryHero = (libraryStructured.hero as Record<string, string>) || {};
+
+  const rawPortals = (Array.isArray(libraryStructured.portals) && libraryStructured.portals.length > 0)
+    ? (libraryStructured.portals as Array<{ name?: string; tag?: string; description?: string; features?: string[]; url?: string; badge?: string; color?: string }>)
+    : Array.isArray(portalBlock?.structured_data?.portals)
     ? (portalBlock.structured_data.portals as Array<{ name?: string; tag?: string; description?: string; features?: string[]; url?: string; badge?: string; color?: string }>)
     : null;
 
@@ -89,8 +95,33 @@ export default async function LibraryPage() {
       })
     : defaultOnlineAccessPortals;
 
-  const heroTitle = cmsPage?.title || "Central Library & Information Centre";
-  const heroSubtitle = cmsPage?.subtitle || cmsPage?.summary || "A modern gateway to knowledge offering over 25,000+ volumes, 500+ e-journals, and 24/7 digital access through premier research networks including Knimbus, DELNET, and NDLI.";
+  const rawStats = Array.isArray(libraryStructured.stats) && libraryStructured.stats.length > 0
+    ? (libraryStructured.stats as Array<{ label: string; value: string }>)
+    : null;
+
+  const renderedStats = rawStats
+    ? rawStats.map((s, idx) => {
+        const colors = ["blue", "emerald", "violet", "amber"];
+        const icons = [BookOpen, Search, Wifi, Users];
+        return {
+          label: s.label,
+          value: s.value,
+          icon: icons[idx % icons.length],
+          color: colors[idx % colors.length],
+        };
+      })
+    : stats;
+
+  const renderedPhysical = Array.isArray(libraryStructured.physical_features) && libraryStructured.physical_features.length > 0
+    ? (libraryStructured.physical_features as string[])
+    : physicalFeatures;
+
+  const renderedDigital = Array.isArray(libraryStructured.digital_features) && libraryStructured.digital_features.length > 0
+    ? (libraryStructured.digital_features as string[])
+    : digitalFeatures;
+
+  const heroTitle = libraryHero.title || cmsPage?.title || "Central Library & Information Centre";
+  const heroSubtitle = libraryHero.subtitle || cmsPage?.subtitle || cmsPage?.summary || "A modern gateway to knowledge offering over 25,000+ volumes, 500+ e-journals, and 24/7 digital access through premier research networks including Knimbus, DELNET, and NDLI.";
   return (
     <main className="min-h-screen pt-32 pb-24 bg-slate-50 relative overflow-hidden">
       {/* Background Decor */}
@@ -124,7 +155,7 @@ export default async function LibraryPage() {
 
         {/* Stats Grid */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16">
-          {stats.map((stat, i) => {
+          {renderedStats.map((stat, i) => {
             const colors: Record<string, string> = {
               blue: "bg-blue-50 text-blue-600 border-blue-100",
               emerald: "bg-emerald-50 text-emerald-600 border-emerald-100",
@@ -160,7 +191,7 @@ export default async function LibraryPage() {
             </div>
 
             <ul className="space-y-4 relative z-10">
-              {physicalFeatures.map((feat, i) => (
+              {renderedPhysical.map((feat, i) => (
                 <li key={i} className="flex items-start gap-3">
                   <span className="w-6 h-6 rounded-full bg-violet-50 flex items-center justify-center shrink-0 mt-0.5">
                     <span className="w-2 h-2 rounded-full bg-violet-500" />
@@ -186,7 +217,7 @@ export default async function LibraryPage() {
             </div>
 
             <ul className="space-y-4 relative z-10">
-              {digitalFeatures.map((feat, i) => (
+              {renderedDigital.map((feat, i) => (
                 <li key={i} className="flex items-start gap-3">
                   <span className="w-6 h-6 rounded-full bg-blue-50 flex items-center justify-center shrink-0 mt-0.5">
                     <span className="w-2 h-2 rounded-full bg-blue-600" />

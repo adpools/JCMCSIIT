@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, Eye, Target, Lightbulb, Globe, FlaskConical } from "lucide-react";
-import { getPublicContentBlocks } from "@/lib/cms/content-blocks";
+import { getPublicContentBlocks, getPublicContentBlock } from "@/lib/cms/content-blocks";
 
 export const metadata: Metadata = {
     title: "Vision & Mission | JCMCSIIT",
@@ -57,25 +57,40 @@ const colorMap: Record<
 };
 
 export default async function VisionMissionPage() {
-    const blocks = await getPublicContentBlocks([
-        "about_vision",
-        "about_mission_1",
-        "about_mission_2",
-        "about_mission_3",
+    const [blocks, masterBlock] = await Promise.all([
+        getPublicContentBlocks([
+            "about_vision",
+            "about_mission_1",
+            "about_mission_2",
+            "about_mission_3",
+        ]),
+        getPublicContentBlock("page_about_college_vision_mission"),
     ]);
 
+    const structured = masterBlock?.structured_data as Record<string, unknown> | undefined;
+
     const visionText =
+        (structured?.vision as string) ||
         blocks.about_vision?.content ||
         "To be a Knowledge hub and Centre of Excellence in the field of Technical Education that contributes to socio-economic development of the nation and the globe through excellent teaching-learning, research and living ambience.";
 
-    const dynamicMissions = defaultMissions.map((m, index) => {
-        const key = `about_mission_${index + 1}`;
-        const override = blocks[key]?.content;
-        return {
-            ...m,
-            text: override || m.text,
-        };
-    });
+    const customMissions = (structured?.missions as Array<{ id: string; text: string; color?: string }>) || null;
+
+    const dynamicMissions = customMissions && customMissions.length > 0
+        ? customMissions.map((m, idx) => ({
+              id: m.id || `M${idx + 1}`,
+              icon: idx === 0 ? Globe : idx === 1 ? FlaskConical : Lightbulb,
+              color: m.color || (idx === 0 ? "blue" : idx === 1 ? "violet" : "emerald"),
+              text: m.text,
+          }))
+        : defaultMissions.map((m, index) => {
+              const key = `about_mission_${index + 1}`;
+              const override = blocks[key]?.content;
+              return {
+                  ...m,
+                  text: override || m.text,
+              };
+          });
 
     return (
         <main className="min-h-screen pt-32 pb-24 bg-slate-50">

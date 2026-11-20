@@ -5,15 +5,24 @@ import { TrendingUp, Users, Award, ArrowUpRight, Building2, Trophy } from "lucid
 import Link from "next/link";
 import Image from "next/image";
 import type { PublicRecruiterItem } from "@/lib/cms/placements";
+import type { PublicContentBlock } from "@/lib/cms/content-blocks";
 
-const stats = [
+const defaultStats = [
   { label: "Placement Rate", value: "98.5%", icon: TrendingUp },
   { label: "Highest Package", value: "45 LPA", icon: Award },
   { label: "Top Recruiters", value: "50+", icon: Building2 },
   { label: "Alumni Network", value: "2054+", icon: Users },
 ];
 
-const companies = [
+const iconMap: Record<string, React.ComponentType<{ className?: string }>> = {
+  TrendingUp,
+  Users,
+  Award,
+  Building2,
+  Trophy,
+};
+
+const defaultCompanies = [
   { name: "Microsoft", url: "https://careers.microsoft.com" },
   { name: "Amazon", url: "https://www.amazon.jobs" },
   { name: "Google", url: "https://careers.google.com" },
@@ -28,15 +37,39 @@ const companies = [
 
 interface PlacementDashboardProps {
   recruiters?: PublicRecruiterItem[];
+  block?: PublicContentBlock | null;
 }
 
-export function PlacementDashboard({ recruiters }: PlacementDashboardProps = {}) {
+export function PlacementDashboard({ recruiters, block }: PlacementDashboardProps = {}) {
+  const structured = (block?.structured_data as {
+    heading?: string;
+    description?: string;
+    averagePackage?: string;
+    offersMade?: string;
+    posterImage?: string;
+    stats?: Array<{ label: string; value: string; icon?: string }>;
+  }) || null;
+
+  const heading = structured?.heading || "Launch Your Career at Global Tech Giants.";
+  const description = structured?.description || "Our dedicated Career Guidance and Placement Unit (CGPU) ensures you are industry-ready, providing exclusive access to top-tier recruiters and cutting-edge startups.";
+  const averagePackage = structured?.averagePackage || "8.5";
+  const offersMade = structured?.offersMade || "450+";
+  const posterImage = structured?.posterImage || "/images/Placements/palcements.jpeg";
+
+  const renderedStats = structured?.stats && structured.stats.length > 0
+    ? structured.stats.map((s) => ({
+        label: s.label,
+        value: s.value,
+        icon: (s.icon && iconMap[s.icon]) || TrendingUp,
+      }))
+    : defaultStats;
+
   const activeCompanies = (recruiters && recruiters.length > 0)
     ? recruiters.slice(0, 10).map((r) => ({
         name: r.company_name,
         url: r.website_url || undefined,
       }))
-    : companies;
+    : defaultCompanies;
   return (
     <section className="py-32 relative w-full bg-white overflow-hidden">
       <div className="layout-grid">
@@ -50,16 +83,22 @@ export function PlacementDashboard({ recruiters }: PlacementDashboardProps = {})
               transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
             >
               <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-8 text-slate-900 leading-[1.1]">
-                Launch Your Career at <br/>
-                <span className="text-slate-400 font-medium">Global Tech Giants.</span>
+                {heading.includes("Global Tech Giants") ? (
+                  <>
+                    Launch Your Career at <br/>
+                    <span className="text-slate-400 font-medium">Global Tech Giants.</span>
+                  </>
+                ) : (
+                  heading
+                )}
               </h2>
               <p className="text-slate-500 text-lg md:text-xl font-medium max-w-lg leading-relaxed">
-                Our dedicated Career Guidance and Placement Unit (CGPU) ensures you are industry-ready, providing exclusive access to top-tier recruiters and cutting-edge startups.
+                {description}
               </p>
             </motion.div>
 
             <div className="grid grid-cols-2 gap-6">
-              {stats.map((stat, i) => (
+              {renderedStats.map((stat, i) => (
                 <motion.div
                   key={stat.label}
                   initial={{ opacity: 0, y: 10 }}
@@ -119,13 +158,13 @@ export function PlacementDashboard({ recruiters }: PlacementDashboardProps = {})
               <div className="mt-12 p-8 rounded-3xl bg-slate-50/80 border border-slate-100 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-2">Average Package</p>
-                  <p className="text-4xl font-bold text-slate-900">8.5 <span className="text-2xl text-slate-400">LPA</span></p>
+                  <p className="text-4xl font-bold text-slate-900">{averagePackage} <span className="text-2xl text-slate-400">LPA</span></p>
                 </div>
                 <div className="hidden sm:block h-16 w-px bg-slate-200"></div>
                 <div className="w-full sm:w-auto h-px sm:hidden bg-slate-200"></div>
                 <div className="sm:text-right">
                   <p className="text-[11px] font-bold uppercase tracking-widest text-slate-500 mb-2">Offers Made</p>
-                  <p className="text-4xl font-bold text-primary">450+</p>
+                  <p className="text-4xl font-bold text-primary">{offersMade}</p>
                 </div>
               </div>
 
@@ -155,7 +194,7 @@ export function PlacementDashboard({ recruiters }: PlacementDashboardProps = {})
               Poster Image: B.TECH CAMPUS PLACEMENTS 2026
             */}
             <Image 
-              src="/images/Placements/palcements.jpeg" 
+              src={posterImage} 
               alt="B.Tech Campus Placements 2026" 
               width={1024}
               height={600}

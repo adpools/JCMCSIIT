@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
+import Image from 'next/image';
 import { Phone } from 'lucide-react';
-import { getPublicContentBlocks } from '@/lib/cms/content-blocks';
+import { getPublicContentBlocks, getPublicContentBlock } from '@/lib/cms/content-blocks';
 
 export const metadata: Metadata = {
   title: 'Bursar | JCMCSIIT',
@@ -8,17 +9,34 @@ export const metadata: Metadata = {
 };
 
 export default async function BursarPage() {
-  const blocks = await getPublicContentBlocks([
-    'bursar_name',
-    'bursar_role_description',
-    'bursar_phone',
+  const [blocks, masterBlock] = await Promise.all([
+    getPublicContentBlocks([
+      'bursar_name',
+      'bursar_role_description',
+      'bursar_phone',
+    ]),
+    getPublicContentBlock('page_about_college_bursar'),
   ]);
 
-  const bursarName = blocks.bursar_name?.content || 'Rev. AKHIL RL';
-  const bursarPhone = blocks.bursar_phone?.content || '9496 981 777';
+  const structured = masterBlock?.structured_data as Record<string, unknown> | undefined;
+
+  const bursarName =
+    (structured?.name as string) ||
+    blocks.bursar_name?.content ||
+    'Rev. AKHIL RL';
+
+  const bursarPhone =
+    (structured?.phone as string) ||
+    blocks.bursar_phone?.content ||
+    '9496 981 777';
+
+  const roleHeading = (structured?.role_heading as string) || 'Role of the Bursar';
   const roleDescription =
+    (structured?.role_description as string) ||
     blocks.bursar_role_description?.content ||
     `The Bursar is the chief financial and administrative officer of the institution. The Bursar oversees all financial management, fee collection, scholarship disbursement, and administrative operations of the college. Working in close coordination with the Principal and the Governing Body, the Bursar ensures that all resources are managed efficiently and transparently in accordance with regulatory norms and institutional policies.\n\nFor all fee-related queries, scholarship applications, financial clearances, and administrative matters, students and parents are encouraged to contact the Bursar's office during working hours.`;
+
+  const imageUrl = (structured?.image_url as string) || '/img/Leading/Rev. AKHIL RL.jpeg';
 
   return (
     <div className="pt-32 pb-24 bg-white min-h-screen">
@@ -33,8 +51,12 @@ export default async function BursarPage() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
           <div className="md:col-span-1">
             <div className="bg-slate-50 rounded-3xl p-8 text-center border border-slate-100 sticky top-32">
-              <div className="w-40 h-40 rounded-full bg-gradient-to-br from-primary/20 to-blue-100 flex items-center justify-center mx-auto mb-5 overflow-hidden border-4 border-white shadow-lg">
-                <span className="text-4xl font-black text-primary">B</span>
+              <div className="w-40 h-40 rounded-full bg-gradient-to-br from-primary/20 to-blue-100 flex items-center justify-center mx-auto mb-5 overflow-hidden border-4 border-white shadow-lg relative">
+                {imageUrl ? (
+                  <Image src={imageUrl} alt={bursarName} fill className="object-cover" sizes="160px" />
+                ) : (
+                  <span className="text-4xl font-black text-primary">B</span>
+                )}
               </div>
               <h2 className="text-xl font-bold text-slate-900">{bursarName}</h2>
               <p className="text-primary font-semibold text-sm mt-1">Bursar &amp; Administration</p>
@@ -53,7 +75,7 @@ export default async function BursarPage() {
 
           <div className="md:col-span-2 space-y-6">
             <div className="bg-gradient-to-br from-[#0B1F3A] to-[#1a3a6b] rounded-2xl p-8 text-white">
-              <h3 className="text-xl font-bold mb-4 text-emerald-400">Role of the Bursar</h3>
+              <h3 className="text-xl font-bold mb-4 text-emerald-400">{roleHeading}</h3>
               <div className="text-white/85 leading-relaxed text-justify whitespace-pre-line space-y-4">
                 {roleDescription}
               </div>

@@ -1,22 +1,64 @@
 import { Metadata } from 'next';
 import { ContentLayout } from '@/components/layout/content-layout';
+import { getPublicContentBlock } from '@/lib/cms/content-blocks';
 
 export const metadata: Metadata = {
   title: 'Administrative Council | JCMCSIIT',
   description: 'Administrative Council members and administration at John Cox Memorial C.S.I Institute Of Technology.',
 };
 
-export default function Page() {
+export default async function Page() {
+  const block = await getPublicContentBlock('page_about_college_administrative_council');
+  const structured = block?.structured_data as Record<string, unknown> | undefined;
+
+  const hero = structured?.hero as Record<string, string> | undefined;
+  const rawEnquiries = (structured?.enquiries as Array<{ label: string; phone: string }>) || null;
+  const rawMembers = (structured?.members as Array<{ name: string; position: string; department?: string }>) || null;
+
+  const introText =
+    hero?.subtitle ||
+    'Administrative Council is the apex body of the college, which comprises College Authorities, Deans, Heads of Departments and Invitees from various departments. This council is responsible for the overall development of the college and for laying down academic policies.';
+
+  const enquiries = rawEnquiries && rawEnquiries.length > 0
+    ? rawEnquiries
+    : [
+        { label: 'Director', phone: '9496981555' },
+        { label: 'Principal', phone: '9496981666' },
+        { label: 'Bursar', phone: '9496981777' },
+        { label: 'General Office', phone: '+91 0471 2550474, 2446949' },
+      ];
+
+  const members = rawMembers && rawMembers.length > 0
+    ? rawMembers
+    : [
+        { name: 'Dr. Kim J. Seelan', position: 'Principal' },
+        { name: 'Rev. AKHIL RL', position: 'Bursar' },
+        { name: 'Dr. Sheeba Jeba Malar J', position: 'Vice Principal & HoD EEE' },
+        { name: 'Dr. P Balachandran', position: 'Dean (Research)' },
+        { name: 'Mr. Vishnukumar S', position: 'HoD CSE' },
+        { name: 'Mrs. L. Sreeletha', position: 'HoD CE' },
+        { name: 'Dr. Liji R F', position: 'Dean Students Affairs, HoD ECE' },
+        { name: 'Dr. Sanjit J', position: 'HoD ME' },
+        { name: 'Ms. Helen Shibija C', position: 'HoD SH' },
+        { name: 'Dr. Lim J Seelan', position: 'Exam Superintendent' },
+        { name: 'Mrs. Anu R John', position: 'Placement Officer' },
+      ];
+
   return (
     <ContentLayout title="Administrative Council" routePath="/about/college/administrative-council">
       <ul className="list-disc pl-6 mb-4 space-y-2">
         <li><strong>Admission Enquiry</strong></li>
-        <li>Director: 9496981555, Principal: 9496981666, Bursar: 9496981777</li>
-        <li>Call us: +91 0471 2550474, 2446949</li>
+        <li>
+          {enquiries.map((e, idx) => (
+            <span key={idx}>
+              {e.label}: {e.phone}{idx < enquiries.length - 1 ? ' · ' : ''}
+            </span>
+          ))}
+        </li>
       </ul>
-      <p className="mb-4 font-semibold text-lg">Administrative Council</p>
-      <p className="mb-4">
-        Administrative Council is the apex body of the college, which comprises College Authorities, Deans, Heads of Departments and Invitees from various departments. This council is responsible for the overall development of the college and for laying down academic policies.
+      <p className="mb-4 font-semibold text-lg">{hero?.title || 'Administrative Council'}</p>
+      <p className="mb-4 text-slate-700 leading-relaxed">
+        {introText}
       </p>
       <div className="overflow-x-auto my-6">
         <table className="w-full text-left border-collapse border border-slate-200">
@@ -27,50 +69,12 @@ export default function Page() {
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
-            <tr>
-              <td className="py-2.5 px-4 border border-slate-200 font-medium">Prof. Dr. Anshad A.S</td>
-              <td className="py-2.5 px-4 border border-slate-200">Principal</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 px-4 border border-slate-200 font-medium">Rev. AKHIL RL</td>
-              <td className="py-2.5 px-4 border border-slate-200">Bursar</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 px-4 border border-slate-200 font-medium">Dr. Sheeba Jeba Malar J</td>
-              <td className="py-2.5 px-4 border border-slate-200">Vice Principal &amp; HoD EEE</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 px-4 border border-slate-200 font-medium">Dr. P Balachandran</td>
-              <td className="py-2.5 px-4 border border-slate-200">Dean (Research)</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 px-4 border border-slate-200 font-medium">Mr. Vishnukumar S</td>
-              <td className="py-2.5 px-4 border border-slate-200">HoD CSE</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 px-4 border border-slate-200 font-medium">Mrs. L. Sreeletha</td>
-              <td className="py-2.5 px-4 border border-slate-200">HoD CE</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 px-4 border border-slate-200 font-medium">Dr. Liji R F</td>
-              <td className="py-2.5 px-4 border border-slate-200">Dean Students Affairs, HoD ECE</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 px-4 border border-slate-200 font-medium">Dr. Sanjit J</td>
-              <td className="py-2.5 px-4 border border-slate-200">HoD ME</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 px-4 border border-slate-200 font-medium">Ms. Helen Shibija C</td>
-              <td className="py-2.5 px-4 border border-slate-200">HoD SH</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 px-4 border border-slate-200 font-medium">Dr. Lim J Seelan</td>
-              <td className="py-2.5 px-4 border border-slate-200">Exam Superintendent</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 px-4 border border-slate-200 font-medium">Mrs. Anu R John</td>
-              <td className="py-2.5 px-4 border border-slate-200">Placement Officer</td>
-            </tr>
+            {members.map((m, idx) => (
+              <tr key={idx}>
+                <td className="py-2.5 px-4 border border-slate-200 font-medium">{m.name}</td>
+                <td className="py-2.5 px-4 border border-slate-200">{m.position}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>

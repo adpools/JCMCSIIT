@@ -40,12 +40,13 @@ export async function getPrincipalMessageContent(): Promise<{
 
     try {
         const supabase = await createClient();
-        const { data: block, error } = await supabase
+        const { data: blocks, error } = await supabase
             .from("content_blocks")
-            .select("content, block_type, structured_data, status")
-            .eq("key", PRINCIPAL_MESSAGE_CMS_BLOCK_KEY)
-            .eq("status", "published")
-            .maybeSingle();
+            .select("key, content, block_type, structured_data, status")
+            .in("key", ["page_about_college_principal", PRINCIPAL_MESSAGE_CMS_BLOCK_KEY])
+            .eq("status", "published");
+
+        const block = (blocks || []).find((b) => b.key === "page_about_college_principal") || (blocks || [])[0];
 
         if (error || !block) {
             return {
