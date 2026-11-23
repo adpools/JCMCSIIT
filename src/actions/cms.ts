@@ -263,7 +263,7 @@ export async function savePage(formData: FormData): Promise<CmsActionResult> {
         const admin = await requireAdminRole(ADMIN_ROLES);
         const rawId = getStr(formData, "id");
         const validId =
-            rawId && !rawId.startsWith("baseline-") && !rawId.startsWith("new-")
+            rawId && z.string().uuid().safeParse(rawId).success
                 ? rawId
                 : undefined;
         const explicitStatus = getStr(formData, "status");
@@ -517,7 +517,14 @@ export async function savePage(formData: FormData): Promise<CmsActionResult> {
 export async function deletePage(id: string): Promise<CmsActionResult> {
     try {
         const admin = await requireAdminRole(["SUPER_ADMIN", "ADMIN"]);
-        const validId = z.string().uuid().parse(id);
+        const parsed = z.string().uuid().safeParse(id);
+        if (!parsed.success) {
+            return {
+                ok: false,
+                error: "Cannot delete built-in baseline page. Only saved database records with a valid ID can be deleted.",
+            };
+        }
+        const validId = parsed.data;
         const supabase = await createClient();
 
         const { data, error } = await supabase
@@ -557,8 +564,15 @@ export async function publishPageAction(
 ): Promise<CmsActionResult> {
     try {
         const admin = await requireAdminRole(["SUPER_ADMIN", "ADMIN", "PUBLISHER"]);
+        const rawId = getStr(formData, "id");
+        if (!z.string().uuid().safeParse(rawId).success) {
+            return {
+                ok: false,
+                error: "A valid database record ID is required. Please edit and save this built-in page first to persist it to the database.",
+            };
+        }
         const parsed = PublishPageSchema.safeParse({
-            id: getStr(formData, "id"),
+            id: rawId,
             status: getStr(formData, "status"),
             scheduled_for: getStr(formData, "scheduled_for") || undefined,
         });
@@ -702,9 +716,16 @@ export async function updateEntityWorkflowStatusAction(
 ): Promise<CmsActionResult> {
     try {
         const admin = await requireAdminRole(["SUPER_ADMIN", "ADMIN", "PUBLISHER"]);
+        const rawId = getStr(formData, "id");
+        if (!z.string().uuid().safeParse(rawId).success) {
+            return {
+                ok: false,
+                error: "A valid database record ID is required. Please edit and save this built-in item first to persist it to the database.",
+            };
+        }
         const parsed = EntityWorkflowStatusSchema.safeParse({
             entity: getStr(formData, "entity"),
-            id: getStr(formData, "id"),
+            id: rawId,
             status: getStr(formData, "status"),
             scheduled_for: getStr(formData, "scheduled_for") || undefined,
         });
@@ -815,6 +836,10 @@ export async function saveContentBlock(
     try {
         const admin = await requireAdminRole(ADMIN_ROLES);
         const rawId = getStr(formData, "id");
+        const cleanId =
+            rawId && z.string().uuid().safeParse(rawId).success
+                ? rawId
+                : undefined;
         const rawStatus = getStr(formData, "status") || "draft";
         const rawStructured = getStr(formData, "structured_data");
 
@@ -831,7 +856,7 @@ export async function saveContentBlock(
         }
 
         const parsed = BlockSchema.safeParse({
-            id: rawId || undefined,
+            id: cleanId,
             key: getStr(formData, "key").toLowerCase(),
             title: getStr(formData, "title"),
             block_type: getStr(formData, "block_type") || "markdown",
@@ -979,7 +1004,14 @@ export async function saveContentBlock(
 export async function deleteContentBlock(id: string): Promise<CmsActionResult> {
     try {
         const admin = await requireAdminRole(["SUPER_ADMIN", "ADMIN"]);
-        const validId = z.string().uuid().parse(id);
+        const parsed = z.string().uuid().safeParse(id);
+        if (!parsed.success) {
+            return {
+                ok: false,
+                error: "Cannot delete built-in baseline content block. Only saved database records with a valid ID can be deleted.",
+            };
+        }
+        const validId = parsed.data;
         const supabase = await createClient();
 
         const { data, error } = await supabase
@@ -1039,12 +1071,16 @@ export async function saveNewsItem(
     try {
         const admin = await requireAdminRole(ADMIN_ROLES);
         const rawId = getStr(formData, "id");
+        const cleanId =
+            rawId && z.string().uuid().safeParse(rawId).success
+                ? rawId
+                : undefined;
         const title = getStr(formData, "title");
         const slugInput = getStr(formData, "slug") || normalizeSlug(title);
         const statusInput = getStr(formData, "status") || "draft";
 
         const parsed = NewsSchema.safeParse({
-            id: rawId || undefined,
+            id: cleanId,
             title,
             slug: normalizeSlug(slugInput),
             category: getStr(formData, "category") || "General",
@@ -1128,7 +1164,14 @@ export async function saveNewsItem(
 export async function deleteNewsItem(id: string): Promise<CmsActionResult> {
     try {
         const admin = await requireAdminRole(["SUPER_ADMIN", "ADMIN"]);
-        const validId = z.string().uuid().parse(id);
+        const parsed = z.string().uuid().safeParse(id);
+        if (!parsed.success) {
+            return {
+                ok: false,
+                error: "Cannot delete built-in baseline news article. Only saved database records with a valid ID can be deleted.",
+            };
+        }
+        const validId = parsed.data;
         const supabase = await createClient();
         const { data, error } = await supabase
             .from("news")
@@ -1187,12 +1230,16 @@ export async function saveCourseItem(
     try {
         const admin = await requireAdminRole(ADMIN_ROLES);
         const rawId = getStr(formData, "id");
+        const cleanId =
+            rawId && z.string().uuid().safeParse(rawId).success
+                ? rawId
+                : undefined;
         const name = getStr(formData, "name");
         const rawIntake = getStr(formData, "intake");
         const statusInput = getStr(formData, "status") || "draft";
 
         const parsed = CourseSchema.safeParse({
-            id: rawId || undefined,
+            id: cleanId,
             name,
             slug: normalizeSlug(getStr(formData, "slug") || name),
             code: getStr(formData, "code") || undefined,
@@ -1280,7 +1327,14 @@ export async function saveCourseItem(
 export async function deleteCourseItem(id: string): Promise<CmsActionResult> {
     try {
         const admin = await requireAdminRole(["SUPER_ADMIN", "ADMIN"]);
-        const validId = z.string().uuid().parse(id);
+        const parsed = z.string().uuid().safeParse(id);
+        if (!parsed.success) {
+            return {
+                ok: false,
+                error: "Cannot delete built-in baseline course. Only saved database records with a valid ID can be deleted.",
+            };
+        }
+        const validId = parsed.data;
         const supabase = await createClient();
         const { data, error } = await supabase
             .from("courses")
@@ -1330,11 +1384,15 @@ export async function saveDepartmentItem(
     try {
         const admin = await requireAdminRole(ADMIN_ROLES);
         const rawId = getStr(formData, "id");
+        const cleanId =
+            rawId && z.string().uuid().safeParse(rawId).success
+                ? rawId
+                : undefined;
         const name = getStr(formData, "name");
         const statusInput = getStr(formData, "status") || "draft";
 
         const parsed = DepartmentSchema.safeParse({
-            id: rawId || undefined,
+            id: cleanId,
             name,
             slug: normalizeSlug(getStr(formData, "slug") || name),
             code: getStr(formData, "code") || undefined,
@@ -1421,7 +1479,14 @@ export async function deleteDepartmentItem(
 ): Promise<CmsActionResult> {
     try {
         const admin = await requireAdminRole(["SUPER_ADMIN", "ADMIN"]);
-        const validId = z.string().uuid().parse(id);
+        const parsed = z.string().uuid().safeParse(id);
+        if (!parsed.success) {
+            return {
+                ok: false,
+                error: "Cannot delete built-in baseline department. Only saved database records with a valid ID can be deleted.",
+            };
+        }
+        const validId = parsed.data;
         const supabase = await createClient();
         const { data, error } = await supabase
             .from("departments")
@@ -1475,16 +1540,24 @@ export async function saveFacultyItem(
     try {
         const admin = await requireAdminRole(ADMIN_ROLES);
         const rawId = getStr(formData, "id");
+        const cleanId =
+            rawId && z.string().uuid().safeParse(rawId).success
+                ? rawId
+                : undefined;
         const name = getStr(formData, "name");
         const deptId = getStr(formData, "department_id");
+        const cleanDeptId =
+            deptId && z.string().uuid().safeParse(deptId).success
+                ? deptId
+                : null;
         const statusInput = getStr(formData, "status") || "draft";
 
         const parsed = FacultySchema.safeParse({
-            id: rawId || undefined,
+            id: cleanId,
             name,
             slug: normalizeSlug(getStr(formData, "slug") || name),
             designation: getStr(formData, "designation") || undefined,
-            department_id: deptId || null,
+            department_id: cleanDeptId,
             qualifications: getStr(formData, "qualifications") || undefined,
             email: getStr(formData, "email") || undefined,
             image_url: getStr(formData, "image_url") || undefined,
@@ -1567,7 +1640,14 @@ export async function saveFacultyItem(
 export async function deleteFacultyItem(id: string): Promise<CmsActionResult> {
     try {
         const admin = await requireAdminRole(["SUPER_ADMIN", "ADMIN"]);
-        const validId = z.string().uuid().parse(id);
+        const parsed = z.string().uuid().safeParse(id);
+        if (!parsed.success) {
+            return {
+                ok: false,
+                error: "Cannot delete built-in baseline faculty profile. Only saved database records with a valid ID can be deleted.",
+            };
+        }
+        const validId = parsed.data;
         const supabase = await createClient();
         const { data, error } = await supabase
             .from("faculty")
@@ -1626,11 +1706,15 @@ export async function saveEventItem(
     try {
         const admin = await requireAdminRole(ADMIN_ROLES);
         const rawId = getStr(formData, "id");
+        const cleanId =
+            rawId && z.string().uuid().safeParse(rawId).success
+                ? rawId
+                : undefined;
         const title = getStr(formData, "title");
         const statusInput = getStr(formData, "status") || "draft";
 
         const parsed = EventSchema.safeParse({
-            id: rawId || undefined,
+            id: cleanId,
             title,
             slug: normalizeSlug(getStr(formData, "slug") || title),
             category: getStr(formData, "category") || "Campus Event",
@@ -1718,7 +1802,14 @@ export async function saveEventItem(
 export async function deleteEventItem(id: string): Promise<CmsActionResult> {
     try {
         const admin = await requireAdminRole(["SUPER_ADMIN", "ADMIN"]);
-        const validId = z.string().uuid().parse(id);
+        const parsed = z.string().uuid().safeParse(id);
+        if (!parsed.success) {
+            return {
+                ok: false,
+                error: "Cannot delete built-in baseline event. Only saved database records with a valid ID can be deleted.",
+            };
+        }
+        const validId = parsed.data;
         const supabase = await createClient();
         const { data, error } = await supabase
             .from("events")
@@ -1771,12 +1862,16 @@ export async function saveNoticeItem(
     try {
         const admin = await requireAdminRole(ADMIN_ROLES);
         const rawId = getStr(formData, "id");
+        const cleanId =
+            rawId && z.string().uuid().safeParse(rawId).success
+                ? rawId
+                : undefined;
         const title = getStr(formData, "title");
         const today = new Date().toISOString().slice(0, 10);
         const statusInput = getStr(formData, "status") || "draft";
 
         const parsed = NoticeSchema.safeParse({
-            id: rawId || undefined,
+            id: cleanId,
             title,
             slug: normalizeSlug(getStr(formData, "slug") || title),
             category: getStr(formData, "category") || "Circular",
@@ -1862,7 +1957,14 @@ export async function saveNoticeItem(
 export async function deleteNoticeItem(id: string): Promise<CmsActionResult> {
     try {
         const admin = await requireAdminRole(["SUPER_ADMIN", "ADMIN"]);
-        const validId = z.string().uuid().parse(id);
+        const parsed = z.string().uuid().safeParse(id);
+        if (!parsed.success) {
+            return {
+                ok: false,
+                error: "Cannot delete built-in baseline notice. Only saved database records with a valid ID can be deleted.",
+            };
+        }
+        const validId = parsed.data;
         const supabase = await createClient();
         const { data, error } = await supabase
             .from("notices")
@@ -2077,16 +2179,24 @@ export async function saveNavigationItem(
     try {
         const admin = await requireAdminRole(ADMIN_ROLES);
         const rawId = getStr(formData, "id");
+        const cleanId =
+            rawId && z.string().uuid().safeParse(rawId).success
+                ? rawId
+                : undefined;
         const statusInput = getStr(formData, "status") || "draft";
         const rawParentId = getStr(formData, "parent_id");
+        const cleanParentId =
+            rawParentId && z.string().uuid().safeParse(rawParentId).success
+                ? rawParentId
+                : null;
         const rawSort = getStr(formData, "sort_order");
 
         const parsed = NavigationItemSchema.safeParse({
-            id: rawId || undefined,
+            id: cleanId,
             menu_location: getStr(formData, "menu_location") || "navbar",
             label: getStr(formData, "label"),
             href: getStr(formData, "href"),
-            parent_id: rawParentId || null,
+            parent_id: cleanParentId,
             open_in_new_tab: getBool(formData, "open_in_new_tab"),
             badge_text: getStr(formData, "badge_text") || null,
             icon_name: getStr(formData, "icon_name") || null,
@@ -2174,7 +2284,14 @@ export async function deleteNavigationItem(
 ): Promise<CmsActionResult> {
     try {
         const admin = await requireAdminRole(["SUPER_ADMIN", "ADMIN"]);
-        const validId = z.string().uuid().parse(id);
+        const parsed = z.string().uuid().safeParse(id);
+        if (!parsed.success) {
+            return {
+                ok: false,
+                error: "Cannot delete built-in baseline navigation item. Only saved database records with a valid ID can be deleted.",
+            };
+        }
+        const validId = parsed.data;
         const supabase = await createClient();
         const { data, error } = await supabase
             .from("navigation_items")
@@ -2220,10 +2337,14 @@ export async function saveGalleryItem(
     try {
         const admin = await requireAdminRole(ADMIN_ROLES);
         const rawId = getStr(formData, "id");
+        const cleanId =
+            rawId && z.string().uuid().safeParse(rawId).success
+                ? rawId
+                : undefined;
         const statusInput = getStr(formData, "status") || "draft";
 
         const parsed = GalleryItemSchema.safeParse({
-            id: rawId || undefined,
+            id: cleanId,
             title: getStr(formData, "title"),
             category: getStr(formData, "category") || "Campus",
             album_name: getStr(formData, "album_name") || undefined,
@@ -2304,7 +2425,14 @@ export async function saveGalleryItem(
 export async function deleteGalleryItem(id: string): Promise<CmsActionResult> {
     try {
         const admin = await requireAdminRole(["SUPER_ADMIN", "ADMIN"]);
-        const validId = z.string().uuid().parse(id);
+        const parsed = z.string().uuid().safeParse(id);
+        if (!parsed.success) {
+            return {
+                ok: false,
+                error: "Cannot delete built-in baseline gallery item. Only saved database records with a valid ID can be deleted.",
+            };
+        }
+        const validId = parsed.data;
         const supabase = await createClient();
         const { data, error } = await supabase
             .from("gallery_items")
@@ -2657,11 +2785,15 @@ export async function saveRecruiterItem(
     try {
         const admin = await requireAdminRole(ADMIN_ROLES);
         const rawId = getStr(formData, "id");
+        const cleanId =
+            rawId && z.string().uuid().safeParse(rawId).success
+                ? rawId
+                : undefined;
         const companyName = getStr(formData, "company_name");
         const statusInput = getStr(formData, "status") || "published";
 
         const parsed = RecruiterSchema.safeParse({
-            id: rawId || undefined,
+            id: cleanId,
             company_name: companyName,
             tier: getStr(formData, "tier") || "Tier 1",
             logo_url: getStr(formData, "logo_url") || undefined,
@@ -2745,7 +2877,14 @@ export async function saveRecruiterItem(
 export async function deleteRecruiterItem(id: string): Promise<CmsActionResult> {
     try {
         const admin = await requireAdminRole(["SUPER_ADMIN", "ADMIN"]);
-        const validId = z.string().uuid().parse(id);
+        const parsed = z.string().uuid().safeParse(id);
+        if (!parsed.success) {
+            return {
+                ok: false,
+                error: "Cannot delete built-in baseline recruiter. Only saved database records with a valid ID can be deleted.",
+            };
+        }
+        const validId = parsed.data;
         const supabase = await createClient();
         const { data, error } = await supabase
             .from("recruiters")
@@ -3129,8 +3268,16 @@ export async function updateMediaMetadataAction(
             return trimmed.length > 0 ? trimmed : undefined;
         };
 
+        const rawId = getStr(formData, "id");
+        if (!z.string().uuid().safeParse(rawId).success) {
+            return {
+                ok: false,
+                error: "Baseline asset metadata is read-only. Please upload the asset to the media library to manage custom metadata.",
+            };
+        }
+
         const parsed = MediaMetadataUpdateSchema.safeParse({
-            id: getStr(formData, "id"),
+            id: rawId,
             alt_text: cleanField("alt_text"),
             caption: cleanField("caption"),
         });
