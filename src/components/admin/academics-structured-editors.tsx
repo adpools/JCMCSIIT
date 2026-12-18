@@ -13,6 +13,7 @@ import {
     UserCheck,
 } from "lucide-react";
 import { MediaPickerModal } from "./media-picker-modal";
+import { AdminImageField } from "./admin-image-field";
 
 interface EditorProps {
     value: Record<string, unknown>;
@@ -84,25 +85,14 @@ export function AcademicsOverviewEditor({ value, disabled, onChange }: EditorPro
                 </div>
 
                 <div>
-                    <label className="text-[11px] font-semibold text-zinc-300 block mb-1">Banner Image URL</label>
-                    <div className="flex items-center gap-2">
-                        <input
-                            type="text"
-                            disabled={disabled}
-                            value={hero.bannerImage || ""}
-                            onChange={(e) => updateHero("bannerImage", e.target.value)}
-                            placeholder="/campus/featured_banner.png"
-                            className="flex-1 h-8 px-2.5 bg-[#0B0D12] border border-white/[0.08] rounded-lg text-xs font-mono text-zinc-200"
-                        />
-                        <button
-                            type="button"
-                            disabled={disabled}
-                            onClick={() => setIsHeroMediaOpen(true)}
-                            className="h-8 px-3 bg-white/[0.06] hover:bg-white/[0.1] text-zinc-200 rounded-lg text-xs flex items-center gap-1.5 transition-colors"
-                        >
-                            <Images className="w-3.5 h-3.5 text-[#D4AF37]" /> Media Picker
-                        </button>
-                    </div>
+                    <AdminImageField
+                        label="Banner Image URL"
+                        compact
+                        value={hero.bannerImage || ""}
+                        disabled={disabled}
+                        placeholder="/campus/featured_banner.png"
+                        onChange={(url) => updateHero("bannerImage", url)}
+                    />
                 </div>
             </div>
 

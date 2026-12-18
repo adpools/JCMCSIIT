@@ -1,13 +1,14 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import {
     Check,
     FileText,
     Images,
     Loader2,
     Search,
+    Upload,
     X,
 } from "lucide-react";
 import {
@@ -51,6 +52,9 @@ export function MediaPickerModal({
     const [brokenImages, setBrokenImages] = useState<Record<string, boolean>>(
         {}
     );
+    const [isUploading, setIsUploading] = useState(false);
+    const [uploadError, setUploadError] = useState<string | null>(null);
+    const uploadInputRef = useRef<HTMLInputElement | null>(null);
 
     const defaultBuckets =
         category === "image"
@@ -109,6 +113,58 @@ export function MediaPickerModal({
         setSelectedUrl(asset.public_url);
         onSelect(asset.public_url, asset);
         onClose();
+    };
+
+    const handleDirectUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const file = e.target.files?.[0];
+        e.target.value = "";
+        if (!file) return;
+
+        setUploadError(null);
+        const allowedMimes = new Set(["image/jpeg", "image/jpg", "image/png", "image/webp"]);
+        if (!allowedMimes.has((file.type || "").toLowerCase()) && !/\.(jpe?g|png|webp)$/i.test(file.name)) {
+            setUploadError("Unsupported format. Please select a JPG, JPEG, PNG, or WEBP image.");
+            return;
+        }
+        if (file.size === 0 || file.size > 5 * 1024 * 1024) {
+            setUploadError("Image must be non-empty and under 5 MB.");
+            return;
+        }
+
+        const targetBucket =
+            bucketFilter !== "ALL" && supportedBuckets.includes(bucketFilter)
+                ? bucketFilter
+                : supportedBuckets[0] || "cms-media";
+
+        setIsUploading(true);
+        try {
+            const fd = new FormData();
+            fd.append("file", file);
+            fd.append("bucket_id", targetBucket);
+
+            const res = await fetch("/api/admin/media/upload", {
+                method: "POST",
+                body: fd,
+            });
+            const json = (await res.json()) as {
+                ok?: boolean;
+                error?: string;
+                media?: MediaPickerAsset;
+            };
+            if (res.ok && json.ok && json.media) {
+                setAssets((prev) => [
+                    json.media!,
+                    ...prev.filter((a) => a.id !== json.media!.id),
+                ]);
+                handleSelectAsset(json.media);
+            } else {
+                setUploadError(json.error || "Failed to upload image.");
+            }
+        } catch {
+            setUploadError("Network error while uploading image.");
+        } finally {
+            setIsUploading(false);
+        }
     };
 
     const modalTitle =
@@ -176,8 +232,32 @@ export function MediaPickerModal({
                             ) : null}
                         </div>
 
-                        {/* Bucket Filter Tabs */}
+                        {/* Bucket Filter Tabs & Direct Upload */}
                         <div className="flex flex-wrap items-center gap-1.5">
+                            {category === "image" ? (
+                                <>
+                                    <input
+                                        ref={uploadInputRef}
+                                        type="file"
+                                        accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                                        onChange={handleDirectUpload}
+                                        className="hidden"
+                                    />
+                                    <button
+                                        type="button"
+                                        disabled={isUploading}
+                                        onClick={() => uploadInputRef.current?.click()}
+                                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition-colors cursor-pointer disabled:opacity-50"
+                                    >
+                                        {isUploading ? (
+                                            <Loader2 className="h-3 w-3 animate-spin" />
+                                        ) : (
+                                            <Upload className="h-3 w-3" />
+                                        )}
+                                        <span>{isUploading ? "Uploading..." : "Upload Image"}</span>
+                                    </button>
+                                </>
+                            ) : null}
                             <button
                                 type="button"
                                 onClick={() => setBucketFilter("ALL")}
@@ -210,6 +290,11 @@ export function MediaPickerModal({
                             })}
                         </div>
                     </div>
+                    {uploadError ? (
+                        <div className="text-[11px] text-rose-300 bg-rose-500/10 border border-rose-500/25 rounded-lg px-3 py-1.5">
+                            {uploadError}
+                        </div>
+                    ) : null}
                 </div>
 
                 {/* Content Area */}

@@ -22,6 +22,7 @@ import type { CmsActionResult } from "@/actions/cms";
 import type { AdminRole } from "@/lib/auth/rbac";
 import { AdminStatusBadge } from "./admin-primitives";
 import { MediaPickerModal } from "./media-picker-modal";
+import { AdminImageField, type AdminImageBucketId } from "./admin-image-field";
 import {
     AdminThumbnail,
     AdminImagePreviewModal,
@@ -1025,6 +1026,37 @@ export function CmsCollectionManager({
                                                         )
                                                     )}
                                                 </select>
+                                            ) : field.mediaPicker?.category === "image" ? (
+                                                <AdminImageField
+                                                    value={String(
+                                                        editingItem[field.name] ??
+                                                        ""
+                                                    )}
+                                                    inputName={field.name}
+                                                    required={field.required}
+                                                    disabled={!canCreate}
+                                                    placeholder={field.placeholder}
+                                                    modalTitle={field.mediaPicker.modalTitle}
+                                                    allowedBuckets={field.mediaPicker.allowedBuckets}
+                                                    bucketId={
+                                                        (field.mediaPicker.allowedBuckets?.find(
+                                                            (b): b is AdminImageBucketId =>
+                                                                b === "cms-media" ||
+                                                                b === "galleries" ||
+                                                                b === "faculty-profiles"
+                                                        ) ?? "cms-media")
+                                                    }
+                                                    onChange={(url) => {
+                                                        setEditingItem((prev) =>
+                                                            prev
+                                                                ? {
+                                                                    ...prev,
+                                                                    [field.name]: url,
+                                                                }
+                                                                : null
+                                                        );
+                                                    }}
+                                                />
                                             ) : field.mediaPicker ? (
                                                 <div className="space-y-2">
                                                     <div className="flex gap-2">
@@ -1068,17 +1100,9 @@ export function CmsCollectionManager({
                                                                 })
                                                             }
                                                             className="inline-flex items-center gap-1.5 px-3 rounded-xl border border-[#D4AF37]/35 bg-[#D4AF37]/10 hover:bg-[#D4AF37]/20 text-[#E5C158] text-xs font-semibold shrink-0 transition-colors cursor-pointer"
-                                                            title={
-                                                                field.mediaPicker.category === "image"
-                                                                    ? "Choose Image from Media Library"
-                                                                    : "Choose PDF from Document Repository"
-                                                            }
+                                                            title="Choose PDF from Document Repository"
                                                         >
-                                                            {field.mediaPicker.category === "image" ? (
-                                                                <Images className="h-3.5 w-3.5" />
-                                                            ) : (
-                                                                <FileText className="h-3.5 w-3.5" />
-                                                            )}
+                                                            <FileText className="h-3.5 w-3.5" />
                                                             <span>Browse</span>
                                                         </button>
                                                     </div>

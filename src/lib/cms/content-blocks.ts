@@ -266,7 +266,7 @@ export const BASELINE_CONTENT_BLOCKS: Record<string, PublicContentBlock> = {
             principalName: "Dr. Kim J. Seelan",
             designation: "Principal",
             institutionName: "John Cox Memorial CSI Institute of Technology",
-            imagePath: "/images/principal image.jpeg",
+            imagePath: "/principal.jpeg",
             imageAlt: "Dr. Kim J. Seelan, Principal of John Cox Memorial CSI Institute of Technology",
         },
         status: "published",
@@ -390,7 +390,7 @@ export const BASELINE_CONTENT_BLOCKS: Record<string, PublicContentBlock> = {
                 { sl: 10, name: "Prof. Dr. Shalij P.R", designation: "DTE", role: "Govt. of Kerala · Member nominated by State", badge: "Govt.", badgeColor: "orange" },
                 { sl: 11, name: "Prof. Dr. Dorairangaswamy", designation: "Member", role: "Member nominated by STT", badge: "STT Member", badgeColor: "blue" },
                 { sl: 12, name: "Prof. Dr. SasiKumaran Nair", designation: "Member", role: "Member nominated by STT", badge: "STT Member", badgeColor: "blue" },
-                { sl: 13, name: "Dr. Kim J. Seelan", designation: "Principal", role: "JCMCSIIT · Member Secretary", badge: "Secretary", badgeColor: "rose", image: "/images/principal image.jpeg" },
+                { sl: 13, name: "Dr. Kim J. Seelan", designation: "Principal", role: "JCMCSIIT · Member Secretary", badge: "Secretary", badgeColor: "rose", image: "/principal.jpeg" },
             ],
             functions: [
                 "To monitor the academic and other related activities of the college.",
@@ -1173,7 +1173,7 @@ export const BASELINE_CONTENT_BLOCKS: Record<string, PublicContentBlock> = {
                 principal_name: "Dr. Kim J. Seelan",
                 designation: "Principal, JCMC SIIT",
                 institution_name: "John Cox Memorial C.S.I Institute of Technology",
-                image_url: "/images/principal image.jpeg",
+                image_url: "/principal.jpeg",
                 image_alt: "Dr. Kim J. Seelan, Principal",
             },
             placement_dashboard: {

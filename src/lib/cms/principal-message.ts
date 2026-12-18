@@ -4,6 +4,7 @@ import { z } from "zod";
 import {
     OFFICIAL_PRINCIPAL_MESSAGE,
     PRINCIPAL_MESSAGE_CMS_BLOCK_KEY,
+    resolvePrincipalImageSrc,
     type PrincipalMessageData,
 } from "@/data/principal-message";
 import { createClient } from "@/lib/supabase/server";
@@ -18,6 +19,7 @@ const PrincipalMessageOverrideSchema = z.object({
     designation: z.string().min(1).optional(),
     institutionName: z.string().min(1).optional(),
     imagePath: z.string().min(1).optional(),
+    image_url: z.string().min(1).optional(),
     imageAlt: z.string().min(1).optional(),
 });
 
@@ -70,10 +72,14 @@ export async function getPrincipalMessageContent(): Promise<{
         if (candidate) {
             const parsed = PrincipalMessageOverrideSchema.safeParse(candidate);
             if (parsed.success) {
+                const { image_url, imagePath, ...rest } = parsed.data;
                 return {
                     data: {
                         ...OFFICIAL_PRINCIPAL_MESSAGE,
-                        ...parsed.data,
+                        ...rest,
+                        imagePath: resolvePrincipalImageSrc(
+                            imagePath || image_url || OFFICIAL_PRINCIPAL_MESSAGE.imagePath
+                        ),
                     },
                     source: "cms",
                 };

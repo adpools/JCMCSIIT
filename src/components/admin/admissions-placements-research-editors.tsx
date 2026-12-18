@@ -4,7 +4,6 @@ import React, { useState } from "react";
 import {
     Plus,
     Trash2,
-    Images,
     FileText,
     GraduationCap,
     DollarSign,
@@ -16,6 +15,7 @@ import {
     TrendingUp,
 } from "lucide-react";
 import { MediaPickerModal } from "./media-picker-modal";
+import { AdminImageField } from "./admin-image-field";
 
 interface EditorProps {
     value: Record<string, unknown>;
@@ -96,26 +96,13 @@ export function AdmissionsMasterEditor({ value, disabled, onChange }: EditorProp
                     />
                 </div>
                 {hero.bannerImage !== undefined && (
-                    <div className="space-y-1">
-                        <label className="text-[11px] font-medium text-zinc-400">Banner Image URL</label>
-                        <div className="flex gap-2">
-                            <input
-                                type="text"
-                                disabled={disabled}
-                                value={hero.bannerImage || ""}
-                                onChange={(e) => updateHero("bannerImage", e.target.value)}
-                                className="flex-1 bg-[#0B0D12] border border-white/[0.08] rounded-lg px-3 py-2 text-xs text-white font-mono"
-                            />
-                            <button
-                                type="button"
-                                disabled={disabled}
-                                onClick={() => setIsHeroMediaOpen(true)}
-                                className="px-3 py-2 rounded-lg bg-white/[0.05] hover:bg-white/[0.1] text-xs text-zinc-300 flex items-center gap-1.5"
-                            >
-                                <Images className="w-3.5 h-3.5 text-[#D4AF37]" /> Browse
-                            </button>
-                        </div>
-                    </div>
+                    <AdminImageField
+                        label="Banner Image URL"
+                        compact
+                        value={hero.bannerImage || ""}
+                        disabled={disabled}
+                        onChange={(url) => updateHero("bannerImage", url)}
+                    />
                 )}
             </div>
 

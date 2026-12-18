@@ -23,7 +23,7 @@ const defaultMembers = [
   { sl: 10, name: 'Prof. Dr. Shalij P.R',            designation: 'DTE',             role: 'Govt. of Kerala · Member nominated by State',  badge: 'Govt.',      badgeColor: 'orange'  },
   { sl: 11, name: 'Prof. Dr. Dorairangaswamy',       designation: 'Member',          role: 'Member nominated by STT',                      badge: 'STT Member', badgeColor: 'blue'    },
   { sl: 12, name: 'Prof. Dr. SasiKumaran Nair',      designation: 'Member',          role: 'Member nominated by STT',                      badge: 'STT Member', badgeColor: 'blue'    },
-  { sl: 13, name: 'Dr. Kim J. Seelan',               designation: 'Principal',       role: 'JCMCSIIT · Member Secretary',                  badge: 'Secretary',  badgeColor: 'rose',    image: '/images/principal image.jpeg' },
+  { sl: 13, name: 'Dr. Kim J. Seelan',               designation: 'Principal',       role: 'JCMCSIIT · Member Secretary',                  badge: 'Secretary',  badgeColor: 'rose',    image: '/principal.jpeg' },
 ];
 
 const defaultFunctions = [

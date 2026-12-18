@@ -11,6 +11,8 @@ import {
     ExternalLink,
 } from "lucide-react";
 import { MediaPickerModal } from "./media-picker-modal";
+import { AdminImageField } from "./admin-image-field";
+import { resolvePrincipalImageSrc } from "@/data/principal-message";
 
 export function CanonicalRedirectNotice({ targetRoute, title }: { targetRoute: string; title: string }) {
     return (
@@ -353,39 +355,31 @@ export function CollegeProfileEditor({ value, disabled, onChange }: EditorProps)
                 </div>
                 <div className="space-y-3">
                     {carouselImages.map((img, i) => (
-                        <div key={i} className="flex items-center gap-3 p-3 bg-[#0B0D12] border border-white/[0.07] rounded-xl">
-                            <input
-                                type="text"
-                                disabled={disabled}
-                                value={img.src}
-                                onChange={(e) => {
-                                    const next = [...carouselImages];
-                                    next[i] = { ...img, src: e.target.value };
-                                    onChange({ ...value, carousel_images: next });
-                                }}
-                                className="flex-1 h-8 px-3 bg-white/[0.03] border border-white/[0.07] rounded-lg text-xs text-zinc-200"
-                                placeholder="/images/campus.jpg"
-                            />
-                            <button
-                                type="button"
-                                disabled={disabled}
-                                onClick={() => setPickerTarget(i)}
-                                className="px-2.5 py-1.5 bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 text-[#E5C158] rounded-lg text-xs flex items-center gap-1"
-                            >
-                                <Images className="w-3.5 h-3.5" /> Choose
-                            </button>
-                            <input
-                                type="text"
-                                disabled={disabled}
-                                value={img.alt}
-                                onChange={(e) => {
-                                    const next = [...carouselImages];
-                                    next[i] = { ...img, alt: e.target.value };
-                                    onChange({ ...value, carousel_images: next });
-                                }}
-                                className="w-48 h-8 px-3 bg-white/[0.03] border border-white/[0.07] rounded-lg text-xs text-zinc-200"
-                                placeholder="Alt text"
-                            />
+                        <div key={i} className="flex items-start gap-3 p-3 bg-[#0B0D12] border border-white/[0.07] rounded-xl">
+                            <div className="flex-1 min-w-0">
+                                <AdminImageField
+                                    compact
+                                    value={img.src}
+                                    disabled={disabled}
+                                    placeholder="/images/campus.jpg"
+                                    details={{
+                                        altText: {
+                                            value: img.alt || "",
+                                            onChange: (val) => {
+                                                const next = [...carouselImages];
+                                                next[i] = { ...img, alt: val };
+                                                onChange({ ...value, carousel_images: next });
+                                            },
+                                            placeholder: "Alt text",
+                                        },
+                                    }}
+                                    onChange={(url) => {
+                                        const next = [...carouselImages];
+                                        next[i] = { ...img, src: url };
+                                        onChange({ ...value, carousel_images: next });
+                                    }}
+                                />
+                            </div>
                             <button
                                 type="button"
                                 disabled={disabled}
@@ -395,7 +389,7 @@ export function CollegeProfileEditor({ value, disabled, onChange }: EditorProps)
                                         carousel_images: carouselImages.filter((_, idx) => idx !== i),
                                     })
                                 }
-                                className="text-zinc-500 hover:text-red-400 p-1.5"
+                                className="text-zinc-500 hover:text-red-400 p-1.5 mt-1"
                             >
                                 <Trash2 className="w-4 h-4" />
                             </button>
@@ -523,30 +517,21 @@ export function CollegeProfileEditor({ value, disabled, onChange }: EditorProps)
                             className="w-full h-9 px-3 bg-[#0B0D12] border border-white/[0.1] rounded-lg text-xs text-emerald-400 font-mono"
                         />
                     </div>
-                    <div>
-                        <label className="block text-[11px] font-semibold text-zinc-400 mb-1">Portrait Image</label>
-                        <div className="flex items-center gap-2">
-                            <input
-                                type="text"
-                                disabled={disabled}
-                                value={johnCox.image || ""}
-                                onChange={(e) =>
-                                    onChange({
-                                        ...value,
-                                        john_cox: { ...johnCox, image: e.target.value },
-                                    })
-                                }
-                                className="flex-1 h-9 px-3 bg-[#0B0D12] border border-white/[0.1] rounded-lg text-xs text-zinc-100"
-                            />
-                            <button
-                                type="button"
-                                disabled={disabled}
-                                onClick={() => setPickerTarget("john_cox")}
-                                className="px-2.5 py-2 bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 text-[#E5C158] rounded-lg text-xs"
-                            >
-                                Choose
-                            </button>
-                        </div>
+                    <div className="md:col-span-3">
+                        <AdminImageField
+                            label="Portrait Image"
+                            compact
+                            value={johnCox.image || ""}
+                            disabled={disabled}
+                            bucketId="faculty-profiles"
+                            allowedBuckets={["faculty-profiles", "cms-media"]}
+                            onChange={(url) =>
+                                onChange({
+                                    ...value,
+                                    john_cox: { ...johnCox, image: url },
+                                })
+                            }
+                        />
                     </div>
                 </div>
                 <div>
@@ -602,7 +587,10 @@ export function LeadershipProfileEditor({ value, disabled, onChange }: EditorPro
     const institution = (value.institutionName as string) || (value.institution as string) || "John Cox Memorial CSI Institute of Technology";
     const phone = (value.phone as string) || "";
     const email = (value.email as string) || "";
-    const image = (value.imagePath as string) || (value.image_url as string) || "";
+    const isPrincipalProfile =
+        value.principalName !== undefined || designation.trim().toLowerCase() === "principal";
+    const rawImage = (value.imagePath as string) || (value.image_url as string) || "";
+    const image = isPrincipalProfile ? resolvePrincipalImageSrc(rawImage) : rawImage;
     const heading = (value.heading as string) || (value.role_heading as string) || "";
     const greeting = (value.greeting as string) || "";
     const openingQuote = (value.openingQuote as string) || (value.quote as string) || "";
@@ -671,29 +659,32 @@ export function LeadershipProfileEditor({ value, disabled, onChange }: EditorPro
                             className="w-full h-9 px-3 bg-[#0B0D12] border border-white/[0.1] rounded-lg text-xs text-zinc-100"
                         />
                     </div>
-                    <div>
-                        <label className="block text-[11px] font-semibold text-zinc-300 mb-1">Portrait Image URL</label>
-                        <div className="flex items-center gap-2">
-                            <input
-                                type="text"
-                                disabled={disabled}
-                                value={image}
-                                onChange={(e) => {
-                                    const next: Record<string, unknown> = { ...value, image_url: e.target.value };
-                                    if (value.imagePath !== undefined) next.imagePath = e.target.value;
-                                    onChange(next);
-                                }}
-                                className="flex-1 h-9 px-3 bg-[#0B0D12] border border-white/[0.1] rounded-lg text-xs text-zinc-100"
-                            />
-                            <button
-                                type="button"
-                                disabled={disabled}
-                                onClick={() => setIsMediaOpen(true)}
-                                className="px-2.5 py-2 bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 text-[#E5C158] rounded-lg text-xs flex items-center gap-1"
-                            >
-                                <Images className="w-3.5 h-3.5" /> Select
-                            </button>
-                        </div>
+                    <div className="md:col-span-2">
+                        <AdminImageField
+                            label="Portrait Image URL"
+                            value={image}
+                            disabled={disabled}
+                            bucketId="faculty-profiles"
+                            allowedBuckets={["faculty-profiles", "cms-media"]}
+                            details={
+                                value.imageAlt !== undefined
+                                    ? {
+                                          altText: {
+                                              value: (value.imageAlt as string) || "",
+                                              onChange: (val) => handleFieldChange("imageAlt", val),
+                                              placeholder: "Portrait alt text",
+                                          },
+                                      }
+                                    : undefined
+                            }
+                            onChange={(url) => {
+                                const next: Record<string, unknown> = { ...value, image_url: url };
+                                if (value.imagePath !== undefined || isPrincipalProfile) {
+                                    next.imagePath = url;
+                                }
+                                onChange(next);
+                            }}
+                        />
                     </div>
                 </div>
 
@@ -881,7 +872,9 @@ export function LeadershipProfileEditor({ value, disabled, onChange }: EditorPro
                 category="image"
                 onSelect={(publicUrl: string) => {
                     const next: Record<string, unknown> = { ...value, image_url: publicUrl };
-                    if (value.imagePath !== undefined) next.imagePath = publicUrl;
+                    if (value.imagePath !== undefined || isPrincipalProfile) {
+                        next.imagePath = publicUrl;
+                    }
                     onChange(next);
                     setIsMediaOpen(false);
                 }}

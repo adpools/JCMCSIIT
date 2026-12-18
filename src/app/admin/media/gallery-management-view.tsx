@@ -23,6 +23,7 @@ import {
 } from "@/types/gallery";
 import { saveGalleryItem, deleteGalleryItem } from "@/actions/cms";
 import { BatchPhotoUploader } from "@/components/admin/batch-photo-uploader";
+import { AdminImageField } from "@/components/admin/admin-image-field";
 import { useRouter } from "next/navigation";
 
 interface GalleryManagementViewProps {
@@ -34,9 +35,11 @@ interface GalleryManagementViewProps {
 export function GalleryManagementView({
     initialItems,
     initialAlbums,
-    role: _role,
+    role,
 }: GalleryManagementViewProps) {
     const router = useRouter();
+    const canUpload =
+        role === "SUPER_ADMIN" || role === "ADMIN" || role === "EDITOR";
 
     // Modals
     const [isBatchUploaderOpen, setIsBatchUploaderOpen] = useState(false);
@@ -618,28 +621,16 @@ export function GalleryManagementView({
                             </div>
 
                             <div>
-                                <label className="block text-[11px] font-semibold text-zinc-300 uppercase tracking-wider mb-1">
-                                    Image URL or Public Asset Path *
-                                </label>
-                                <input
-                                    type="text"
-                                    required
+                                <AdminImageField
+                                    label="Image URL or Upload *"
                                     value={photoImageUrl}
-                                    onChange={(e) => setPhotoImageURL(e.target.value)}
+                                    required
+                                    disabled={!canUpload || isSavingPhoto}
+                                    bucketId="galleries"
+                                    allowedBuckets={["galleries", "cms-media"]}
                                     placeholder="https://... or /images/..."
-                                    className="w-full h-8 px-2.5 rounded-lg bg-[#0B0D12] border border-white/10 text-zinc-200 outline-none focus:border-[#D4AF37]"
+                                    onChange={(url) => setPhotoImageURL(url)}
                                 />
-                                {photoImageUrl && (
-                                    <div className="mt-2 relative w-20 h-14 rounded-lg bg-black border border-white/10 overflow-hidden">
-                                        <Image
-                                            src={photoImageUrl}
-                                            alt="Preview"
-                                            fill
-                                            className="object-cover"
-                                            unoptimized
-                                        />
-                                    </div>
-                                )}
                             </div>
 
                             <div>

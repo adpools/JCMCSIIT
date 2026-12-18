@@ -213,19 +213,82 @@ export function Navbar({ navItems }: NavbarProps = {}) {
   const activeNavLinks = dynamicLinks.length >= 3 ? dynamicLinks : DEFAULT_NAV_LINKS;
 
   const [isScrolled, setIsScrolled] = useState(false);
+  const [hiddenPathname, setHiddenPathname] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [openSubDropdown, setOpenSubDropdown] = useState<string | null>(null);
   const [mobileExpanded, setMobileExpanded] = useState<Record<string, boolean>>({});
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const subTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const lastScrollYRef = useRef(0);
+  const mobileMenuOpenRef = useRef(false);
+
+  const pathname = usePathname();
+  const pathnameRef = useRef(pathname);
+  const isHome = pathname === "/";
+  const isSolid = !isHome || isScrolled;
+  const isHidden = hiddenPathname === pathname && !mobileMenuOpen;
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+    mobileMenuOpenRef.current = mobileMenuOpen;
+  }, [mobileMenuOpen]);
+
+  useEffect(() => {
+    pathnameRef.current = pathname;
+    lastScrollYRef.current = Math.max(0, window.scrollY);
+  }, [pathname]);
+
+  useEffect(() => {
+    const SCROLL_THRESHOLD = 10;
+    const HIDE_OFFSET = 80;
+    let rafId: number | null = null;
+
+    lastScrollYRef.current = Math.max(0, window.scrollY);
+
+    const updateOnScroll = () => {
+      rafId = null;
+      const currentScrollY = Math.max(0, window.scrollY);
+      setIsScrolled(currentScrollY > 20);
+
+      if (currentScrollY <= 10 || mobileMenuOpenRef.current) {
+        setHiddenPathname(null);
+        lastScrollYRef.current = currentScrollY;
+        return;
+      }
+
+      const delta = currentScrollY - lastScrollYRef.current;
+
+      if (Math.abs(delta) < SCROLL_THRESHOLD) {
+        return;
+      }
+
+      if (delta > 0 && currentScrollY > HIDE_OFFSET) {
+        setHiddenPathname(pathnameRef.current);
+        setOpenDropdown(null);
+        setOpenSubDropdown(null);
+      } else if (delta < 0) {
+        setHiddenPathname(null);
+      }
+
+      lastScrollYRef.current = currentScrollY;
     };
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
+
+    const handleScroll = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(updateOnScroll);
+      }
+    };
+
+    rafId = window.requestAnimationFrame(updateOnScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      if (subTimeoutRef.current) clearTimeout(subTimeoutRef.current);
+    };
   }, []);
 
   const handleMouseEnter = (label: string) => {
@@ -300,16 +363,15 @@ export function Navbar({ navItems }: NavbarProps = {}) {
     });
   };
 
-  const pathname = usePathname();
-  const isHome = pathname === "/";
-  const isSolid = !isHome || isScrolled;
-
   return (
     <motion.header
-      initial={{ y: -100 }}
-      animate={{ y: 0 }}
-      transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-      className={`fixed top-10 left-0 right-0 z-50 transition-all duration-500 ${
+      initial={{ y: 0 }}
+      animate={{ y: isHidden ? "-125%" : "0%" }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      onFocus={() => setHiddenPathname(null)}
+      className={`fixed top-10 left-0 right-0 z-50 transition-[background-color,padding,box-shadow] duration-500 ${
+        isHidden ? "pointer-events-none" : ""
+      } ${
         isSolid ? "bg-white shadow-md py-2 border-b border-slate-200" : "bg-white/95 backdrop-blur-2xl py-3 shadow-md border-b border-slate-200"
       }`}
     >

@@ -6,13 +6,14 @@ import {
     Trash2,
     List,
     Code,
-    Images,
     ChevronUp,
     ChevronDown,
     ExternalLink,
     Layers,
 } from "lucide-react";
 import { MediaPickerModal } from "./media-picker-modal";
+import { AdminImageField } from "./admin-image-field";
+import { resolvePrincipalImageSrc } from "@/data/principal-message";
 import { getContentBlockKeyForRoute } from "@/types/section-blocks";
 import {
     AboutOverviewEditor,
@@ -962,29 +963,16 @@ export function ChairmanProfileEditor({
                 </div>
 
                 <div>
-                    <label className="block text-xs font-semibold text-zinc-300 mb-1">
-                        Portrait Image URL / Path
-                    </label>
-                    <div className="flex gap-2">
-                        <input
-                            type="text"
-                            disabled={disabled}
-                            value={image_url}
-                            onChange={(e) => updateField("image_url", e.target.value)}
-                            placeholder="/images/new chair.jpeg"
-                            className="flex-1 bg-[#0A0C10] border border-white/[0.08] rounded-lg px-3 py-2 text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-[#D4AF37]/50"
-                        />
-                        <button
-                            type="button"
-                            disabled={disabled}
-                            onClick={() => setIsMediaPickerOpen(true)}
-                            className="px-3 py-2 bg-white/[0.05] hover:bg-white/[0.1] text-zinc-300 hover:text-white border border-white/[0.08] rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors shrink-0"
-                            title="Browse media library"
-                        >
-                            <Images className="w-3.5 h-3.5 text-[#D4AF37]" />
-                            <span>Browse</span>
-                        </button>
-                    </div>
+                    <AdminImageField
+                        label="Portrait Image URL / Path"
+                        value={image_url}
+                        disabled={disabled}
+                        bucketId="faculty-profiles"
+                        allowedBuckets={["faculty-profiles", "cms-media"]}
+                        placeholder="/images/new chair.jpeg"
+                        modalTitle="Select Chairman Portrait"
+                        onChange={(url) => updateField("image_url", url)}
+                    />
                 </div>
             </div>
 
@@ -1610,9 +1598,10 @@ export function HomepageMasterEditor({
         principal_name: "Dr. Kim J. Seelan",
         designation: "Principal, JCMC SIIT",
         institution_name: "John Cox Memorial C.S.I Institute of Technology",
-        image_url: "/images/principal image.jpeg",
+        image_url: "/principal.jpeg",
         image_alt: "Dr. Kim J. Seelan, Principal",
     };
+    const principalImageUrl = resolvePrincipalImageSrc((principal.image_url as string) || "/principal.jpeg");
 
     // 7. Placement Dashboard
     const placements = (value.placement_dashboard as {
@@ -1978,25 +1967,21 @@ export function HomepageMasterEditor({
                                 />
                             </div>
                             <div className="sm:col-span-2">
-                                <label className="text-[11px] font-semibold text-zinc-300 block mb-1">Background Image URL</label>
-                                <div className="flex gap-2">
-                                    <input
-                                        type="text"
-                                        disabled={disabled}
-                                        value={(hero.background_image_url as string) || ""}
-                                        onChange={(e) => updateSec("hero", "background_image_url", e.target.value)}
-                                        placeholder="/images/aaa.png"
-                                        className="flex-1 h-8 px-2.5 bg-[#12141C] border border-white/[0.08] rounded-lg text-xs text-zinc-100 font-mono"
-                                    />
-                                    <button
-                                        type="button"
-                                        disabled={disabled}
-                                        onClick={() => openMediaPicker((url) => updateSec("hero", "background_image_url", url))}
-                                        className="px-3 h-8 bg-white/[0.06] hover:bg-white/[0.1] text-zinc-200 text-xs rounded-lg flex items-center gap-1.5 font-medium"
-                                    >
-                                        <Images className="w-3.5 h-3.5 text-[#D4AF37]" /> Media
-                                    </button>
-                                </div>
+                                <AdminImageField
+                                    label="Background Image URL"
+                                    compact
+                                    value={(hero.background_image_url as string) || ""}
+                                    disabled={disabled}
+                                    placeholder="/images/aaa.png"
+                                    details={{
+                                        altText: {
+                                            value: (hero.background_image_alt as string) || "",
+                                            onChange: (val) => updateSec("hero", "background_image_alt", val),
+                                            placeholder: "Hero background alt text",
+                                        },
+                                    }}
+                                    onChange={(url) => updateSec("hero", "background_image_url", url)}
+                                />
                             </div>
                         </div>
                     </div>
@@ -2231,65 +2216,32 @@ export function HomepageMasterEditor({
                                     className="w-full h-8 px-2.5 bg-[#12141C] border border-white/[0.08] rounded-lg text-xs text-zinc-100 font-mono"
                                 />
                             </div>
-                            <div>
-                                <label className="text-[11px] font-semibold text-zinc-300 block mb-1">Showcase Image 1 URL</label>
-                                <div className="flex gap-1.5">
-                                    <input
-                                        type="text"
-                                        disabled={disabled}
-                                        value={(banner.image_1 as string) || ""}
-                                        onChange={(e) => updateSec("featured_banner", "image_1", e.target.value)}
-                                        className="flex-1 h-8 px-2 bg-[#12141C] border border-white/[0.08] rounded text-xs text-zinc-100 font-mono"
-                                    />
-                                    <button
-                                        type="button"
-                                        disabled={disabled}
-                                        onClick={() => openMediaPicker((url) => updateSec("featured_banner", "image_1", url))}
-                                        className="px-2 bg-white/[0.06] rounded text-xs text-zinc-300"
-                                    >
-                                        Pick
-                                    </button>
-                                </div>
-                            </div>
-                            <div>
-                                <label className="text-[11px] font-semibold text-zinc-300 block mb-1">Showcase Image 2 URL</label>
-                                <div className="flex gap-1.5">
-                                    <input
-                                        type="text"
-                                        disabled={disabled}
-                                        value={(banner.image_2 as string) || ""}
-                                        onChange={(e) => updateSec("featured_banner", "image_2", e.target.value)}
-                                        className="flex-1 h-8 px-2 bg-[#12141C] border border-white/[0.08] rounded text-xs text-zinc-100 font-mono"
-                                    />
-                                    <button
-                                        type="button"
-                                        disabled={disabled}
-                                        onClick={() => openMediaPicker((url) => updateSec("featured_banner", "image_2", url))}
-                                        className="px-2 bg-white/[0.06] rounded text-xs text-zinc-300"
-                                    >
-                                        Pick
-                                    </button>
-                                </div>
+                            <div className="sm:col-span-2">
+                                <AdminImageField
+                                    label="Showcase Image 1 URL"
+                                    compact
+                                    value={(banner.image_1 as string) || ""}
+                                    disabled={disabled}
+                                    onChange={(url) => updateSec("featured_banner", "image_1", url)}
+                                />
                             </div>
                             <div className="sm:col-span-2">
-                                <label className="text-[11px] font-semibold text-zinc-300 block mb-1">Showcase Image 3 URL</label>
-                                <div className="flex gap-1.5">
-                                    <input
-                                        type="text"
-                                        disabled={disabled}
-                                        value={(banner.image_3 as string) || ""}
-                                        onChange={(e) => updateSec("featured_banner", "image_3", e.target.value)}
-                                        className="flex-1 h-8 px-2 bg-[#12141C] border border-white/[0.08] rounded text-xs text-zinc-100 font-mono"
-                                    />
-                                    <button
-                                        type="button"
-                                        disabled={disabled}
-                                        onClick={() => openMediaPicker((url) => updateSec("featured_banner", "image_3", url))}
-                                        className="px-2 bg-white/[0.06] rounded text-xs text-zinc-300"
-                                    >
-                                        Pick
-                                    </button>
-                                </div>
+                                <AdminImageField
+                                    label="Showcase Image 2 URL"
+                                    compact
+                                    value={(banner.image_2 as string) || ""}
+                                    disabled={disabled}
+                                    onChange={(url) => updateSec("featured_banner", "image_2", url)}
+                                />
+                            </div>
+                            <div className="sm:col-span-2">
+                                <AdminImageField
+                                    label="Showcase Image 3 URL"
+                                    compact
+                                    value={(banner.image_3 as string) || ""}
+                                    disabled={disabled}
+                                    onChange={(url) => updateSec("featured_banner", "image_3", url)}
+                                />
                             </div>
                         </div>
                     </div>
@@ -2371,25 +2323,23 @@ export function HomepageMasterEditor({
                                 />
                             </div>
                             <div className="sm:col-span-2">
-                                <label className="text-[11px] font-semibold text-zinc-300 block mb-1">Portrait Photo URL</label>
-                                <div className="flex gap-2">
-                                    <input
-                                        type="text"
-                                        disabled={disabled}
-                                        value={(principal.image_url as string) || ""}
-                                        onChange={(e) => updateSec("principal_message", "image_url", e.target.value)}
-                                        placeholder="/principal/principal_portrait.png"
-                                        className="flex-1 h-8 px-2.5 bg-[#12141C] border border-white/[0.08] rounded-lg text-xs text-zinc-100 font-mono"
-                                    />
-                                    <button
-                                        type="button"
-                                        disabled={disabled}
-                                        onClick={() => openMediaPicker((url) => updateSec("principal_message", "image_url", url))}
-                                        className="px-3 h-8 bg-white/[0.06] hover:bg-white/[0.1] text-zinc-200 text-xs rounded-lg flex items-center gap-1.5 font-medium"
-                                    >
-                                        <Images className="w-3.5 h-3.5 text-[#D4AF37]" /> Media
-                                    </button>
-                                </div>
+                                <AdminImageField
+                                    label="Portrait Photo URL"
+                                    compact
+                                    value={principalImageUrl}
+                                    disabled={disabled}
+                                    bucketId="faculty-profiles"
+                                    allowedBuckets={["faculty-profiles", "cms-media"]}
+                                    placeholder="/principal.jpeg"
+                                    details={{
+                                        altText: {
+                                            value: (principal.image_alt as string) || "",
+                                            onChange: (val) => updateSec("principal_message", "image_alt", val),
+                                            placeholder: "Dr. Kim J. Seelan, Principal",
+                                        },
+                                    }}
+                                    onChange={(url) => updateSec("principal_message", "image_url", url)}
+                                />
                             </div>
                         </div>
                     </div>
@@ -2461,25 +2411,14 @@ export function HomepageMasterEditor({
                                 />
                             </div>
                             <div className="sm:col-span-2">
-                                <label className="text-[11px] font-semibold text-zinc-300 block mb-1">Placement Poster Image URL</label>
-                                <div className="flex gap-2">
-                                    <input
-                                        type="text"
-                                        disabled={disabled}
-                                        value={placements.posterImage || ""}
-                                        onChange={(e) => updateSec("placement_dashboard", "posterImage", e.target.value)}
-                                        placeholder="/images/Placements/palcements.jpeg"
-                                        className="flex-1 h-8 px-2.5 bg-[#12141C] border border-white/[0.08] rounded-lg text-xs text-zinc-100 font-mono"
-                                    />
-                                    <button
-                                        type="button"
-                                        disabled={disabled}
-                                        onClick={() => openMediaPicker((url) => updateSec("placement_dashboard", "posterImage", url))}
-                                        className="px-3 h-8 bg-white/[0.06] hover:bg-white/[0.1] text-zinc-200 text-xs rounded-lg flex items-center gap-1.5 font-medium"
-                                    >
-                                        <Images className="w-3.5 h-3.5 text-[#D4AF37]" /> Media
-                                    </button>
-                                </div>
+                                <AdminImageField
+                                    label="Placement Poster Image URL"
+                                    compact
+                                    value={placements.posterImage || ""}
+                                    disabled={disabled}
+                                    placeholder="/images/Placements/palcements.jpeg"
+                                    onChange={(url) => updateSec("placement_dashboard", "posterImage", url)}
+                                />
                             </div>
                         </div>
 
@@ -2645,32 +2584,17 @@ export function HomepageMasterEditor({
                                             />
                                         </div>
                                         <div className="sm:col-span-2">
-                                            <label className="text-[10px] text-zinc-400 block mb-0.5">Card Image URL</label>
-                                            <div className="flex gap-2">
-                                                <input
-                                                    type="text"
-                                                    disabled={disabled}
-                                                    value={card.image}
-                                                    onChange={(e) => {
-                                                        const next = [...(campusLife.items || [])];
-                                                        next[idx] = { ...next[idx], image: e.target.value };
-                                                        setSecData("campus_life", { ...campusLife, items: next });
-                                                    }}
-                                                    className="flex-1 h-7 px-2 bg-[#0B0D12] border border-white/[0.08] rounded text-xs text-zinc-100 font-mono"
-                                                />
-                                                <button
-                                                    type="button"
-                                                    disabled={disabled}
-                                                    onClick={() => openMediaPicker((url) => {
-                                                        const next = [...(campusLife.items || [])];
-                                                        next[idx] = { ...next[idx], image: url };
-                                                        setSecData("campus_life", { ...campusLife, items: next });
-                                                    })}
-                                                    className="px-2 h-7 bg-white/[0.06] rounded text-xs text-zinc-300 font-medium"
-                                                >
-                                                    Pick
-                                                </button>
-                                            </div>
+                                            <AdminImageField
+                                                label="Card Image URL"
+                                                compact
+                                                value={card.image}
+                                                disabled={disabled}
+                                                onChange={(url) => {
+                                                    const next = [...(campusLife.items || [])];
+                                                    next[idx] = { ...next[idx], image: url };
+                                                    setSecData("campus_life", { ...campusLife, items: next });
+                                                }}
+                                            />
                                         </div>
                                     </div>
                                 </div>
@@ -2887,25 +2811,14 @@ export function HomepageMasterEditor({
                                 />
                             </div>
                             <div className="sm:col-span-2">
-                                <label className="text-[11px] font-semibold text-zinc-300 block mb-1">Research Image URL</label>
-                                <div className="flex gap-2">
-                                    <input
-                                        type="text"
-                                        disabled={disabled}
-                                        value={(research.image as string) || ""}
-                                        onChange={(e) => updateSec("research_highlights", "image", e.target.value)}
-                                        placeholder="/campus/featured_research.png"
-                                        className="flex-1 h-8 px-2.5 bg-[#12141C] border border-white/[0.08] rounded-lg text-xs text-zinc-100 font-mono"
-                                    />
-                                    <button
-                                        type="button"
-                                        disabled={disabled}
-                                        onClick={() => openMediaPicker((url) => updateSec("research_highlights", "image", url))}
-                                        className="px-3 h-8 bg-white/[0.06] hover:bg-white/[0.1] text-zinc-200 text-xs rounded-lg flex items-center gap-1.5 font-medium"
-                                    >
-                                        <Images className="w-3.5 h-3.5 text-[#D4AF37]" /> Media
-                                    </button>
-                                </div>
+                                <AdminImageField
+                                    label="Research Image URL"
+                                    compact
+                                    value={(research.image as string) || ""}
+                                    disabled={disabled}
+                                    placeholder="/campus/featured_research.png"
+                                    onChange={(url) => updateSec("research_highlights", "image", url)}
+                                />
                             </div>
                         </div>
                     </div>
@@ -2977,25 +2890,14 @@ export function HomepageMasterEditor({
                                 />
                             </div>
                             <div className="sm:col-span-2">
-                                <label className="text-[11px] font-semibold text-zinc-300 block mb-1">Background Image URL</label>
-                                <div className="flex gap-2">
-                                    <input
-                                        type="text"
-                                        disabled={disabled}
-                                        value={(legacy.image_url as string) || ""}
-                                        onChange={(e) => updateSec("featured_legacy", "image_url", e.target.value)}
-                                        placeholder="/images/about/campus-1.jpg"
-                                        className="flex-1 h-8 px-2.5 bg-[#12141C] border border-white/[0.08] rounded-lg text-xs text-zinc-100 font-mono"
-                                    />
-                                    <button
-                                        type="button"
-                                        disabled={disabled}
-                                        onClick={() => openMediaPicker((url) => updateSec("featured_legacy", "image_url", url))}
-                                        className="px-3 h-8 bg-white/[0.06] hover:bg-white/[0.1] text-zinc-200 text-xs rounded-lg flex items-center gap-1.5 font-medium"
-                                    >
-                                        <Images className="w-3.5 h-3.5 text-[#D4AF37]" /> Media
-                                    </button>
-                                </div>
+                                <AdminImageField
+                                    label="Background Image URL"
+                                    compact
+                                    value={(legacy.image_url as string) || ""}
+                                    disabled={disabled}
+                                    placeholder="/images/about/campus-1.jpg"
+                                    onChange={(url) => updateSec("featured_legacy", "image_url", url)}
+                                />
                             </div>
                         </div>
                     </div>

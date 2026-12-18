@@ -30,11 +30,21 @@ export const OFFICIAL_PRINCIPAL_MESSAGE: PrincipalMessageData = {
     principalName: "Dr. Kim J. Seelan",
     designation: "Principal",
     institutionName: "John Cox Memorial CSI Institute of Technology",
-    imagePath: "/images/principal%20image.jpeg",
+    imagePath: "/principal.jpeg",
     imageAlt:
         "Dr. Kim J. Seelan, Principal of John Cox Memorial CSI Institute of Technology.",
 };
 
+const LEGACY_PRINCIPAL_IMAGE_PATHS = new Set([
+    "/images/principal image.jpeg",
+    "/images/principal%20image.jpeg",
+    "/principal/principal_portrait.png",
+]);
+
 export function resolvePrincipalImageSrc(imagePath: string): string {
-    return imagePath.trim().replace(/ /g, "%20");
+    const trimmed = (imagePath || "").trim();
+    if (!trimmed || LEGACY_PRINCIPAL_IMAGE_PATHS.has(trimmed)) {
+        return "/principal.jpeg";
+    }
+    return trimmed.replace(/ /g, "%20");
 }

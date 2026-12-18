@@ -25,7 +25,10 @@ export function PrincipalMessagePreview({ block }: PrincipalMessagePreviewProps 
         principalName: (block?.structured_data?.principal_name as string) || baseContent.principalName,
         designation: (block?.structured_data?.designation as string) || baseContent.designation,
         institutionName: (block?.structured_data?.institution_name as string) || baseContent.institutionName,
-        imagePath: (block?.structured_data?.image_url as string) || baseContent.imagePath,
+        imagePath:
+            (block?.structured_data?.image_url as string) ||
+            (block?.structured_data?.imagePath as string) ||
+            baseContent.imagePath,
         imageAlt: (block?.structured_data?.image_alt as string) || baseContent.imageAlt,
     };
 
