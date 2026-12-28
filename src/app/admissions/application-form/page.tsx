@@ -164,7 +164,7 @@ export default function ApplicationFormPage() {
                   <select required name="program" disabled={isSubmitting} className="w-full h-12 px-4 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all text-slate-700 disabled:opacity-60">
                     <option value="">Select Program</option>
                     <option value="btech">B.Tech Engineering</option>
-                    <option value="mtech">M.Tech (PG)</option>
+                    <option value="diploma">Diploma</option>
                   </select>
                 </div>
               </div>

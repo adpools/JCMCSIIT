@@ -305,7 +305,7 @@ async function persistPublicInquiry(
 
 const PROGRAM_LABELS: Record<string, string> = {
     btech: "B.Tech Engineering",
-    mtech: "M.Tech (PG)",
+    diploma: "Diploma",
 };
 
 const DEPARTMENT_LABELS: Record<string, string> = {
