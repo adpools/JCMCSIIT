@@ -30,7 +30,9 @@ export function FacultyListing({ initialFaculty, departments }: FacultyListingPr
         faculty.designation?.toLowerCase().includes(searchQuery.toLowerCase());
 
       // Filters
-      const deptMatch = selectedDepartment === "all" || faculty.department_id === selectedDepartment;
+      const deptMatch =
+        selectedDepartment === "all" ||
+        (faculty.departments?.slug || faculty.department_id) === selectedDepartment;
       const desigMatch = selectedDesignation === "all" || faculty.designation === selectedDesignation;
 
       return searchMatch && deptMatch && desigMatch;
