@@ -1520,12 +1520,22 @@ export async function deleteDepartmentItem(
 // 6. FACULTY & STAFF (`public.faculty`)
 // ----------------------------------------------------------------------------
 
+// PostgreSQL accepts any 8-4-4-4-12 hex UUID, including deterministic seeded IDs
+// (e.g. f0000001-0000-0000-0000-000000000001, d0000001-0000-0000-0000-000000000006).
+// Zod v4's z.string().uuid() rejects non-RFC-4122 version/variant nibbles.
+const FacultyUuidSchema = z
+    .string()
+    .regex(
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i,
+        "Invalid UUID format."
+    );
+
 const FacultySchema = z.object({
-    id: z.string().uuid().optional(),
+    id: FacultyUuidSchema.optional(),
     name: z.string().min(2, "Faculty name is required.").max(255),
     slug: z.string().min(2).max(255),
     designation: z.string().max(255).optional(),
-    department_id: z.string().uuid().nullable(),
+    department_id: FacultyUuidSchema.nullable(),
     qualifications: z.string().max(500).optional(),
     email: z.string().max(255).optional(),
     image_url: z.string().max(2048).optional(),
@@ -1540,14 +1550,17 @@ export async function saveFacultyItem(
     try {
         const admin = await requireAdminRole(ADMIN_ROLES);
         const rawId = getStr(formData, "id");
-        const cleanId =
-            rawId && z.string().uuid().safeParse(rawId).success
-                ? rawId
-                : undefined;
+        if (rawId && !FacultyUuidSchema.safeParse(rawId).success) {
+            return {
+                ok: false,
+                error: "Invalid faculty record ID. Please refresh the page and try editing the saved database record again.",
+            };
+        }
+        const cleanId = rawId || undefined;
         const name = getStr(formData, "name");
         const deptId = getStr(formData, "department_id");
         const cleanDeptId =
-            deptId && z.string().uuid().safeParse(deptId).success
+            deptId && FacultyUuidSchema.safeParse(deptId).success
                 ? deptId
                 : null;
         const statusInput = getStr(formData, "status") || "draft";
@@ -1583,6 +1596,30 @@ export async function saveFacultyItem(
         if (roleErr) return { ok: false, error: roleErr };
 
         const supabase = await createClient();
+
+        // Check for duplicate slug across other faculty records (exclude self when editing).
+        let duplicateQuery = supabase
+            .from("faculty")
+            .select("id")
+            .eq("slug", parsed.data.slug);
+        if (parsed.data.id) {
+            duplicateQuery = duplicateQuery.neq("id", parsed.data.id);
+        }
+        const { data: existingWithSlug, error: duplicateCheckError } =
+            await duplicateQuery.limit(1);
+        if (duplicateCheckError) {
+            return {
+                ok: false,
+                error: formatDatabaseError(duplicateCheckError, "faculty profile"),
+            };
+        }
+        if (Array.isArray(existingWithSlug) && existingWithSlug.length > 0) {
+            return {
+                ok: false,
+                error: "A faculty profile record with this slug already exists.",
+            };
+        }
+
         const payload = {
             name: parsed.data.name,
             slug: parsed.data.slug,

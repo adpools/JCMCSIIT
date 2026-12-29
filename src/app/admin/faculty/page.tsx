@@ -6,7 +6,6 @@ import {
     AdminPageHeader,
 } from "@/components/admin/admin-primitives";
 import { CmsCollectionManager } from "@/components/admin/cms-collection-manager";
-import { facultyData } from "@/data/faculty";
 
 export const dynamic = "force-dynamic";
 
@@ -16,19 +15,20 @@ export default async function AdminFacultyPage() {
     });
 
     const supabase = await createClient();
-    const [{ data: facultyRows }, { data: departments }] = await Promise.all([
-        supabase
-            .from("faculty")
-            .select(
-                "id, name, slug, designation, department_id, qualifications, email, image_url, bio, is_visible, status, updated_at"
-            )
-            .order("display_order", { ascending: true })
-            .order("name", { ascending: true }),
-        supabase
-            .from("departments")
-            .select("id, name")
-            .order("name", { ascending: true }),
-    ]);
+    const [{ data: facultyRows, error: facultyError }, { data: departments }] =
+        await Promise.all([
+            supabase
+                .from("faculty")
+                .select(
+                    "id, name, slug, designation, department_id, qualifications, email, image_url, bio, is_visible, status, updated_at"
+                )
+                .order("display_order", { ascending: true })
+                .order("name", { ascending: true }),
+            supabase
+                .from("departments")
+                .select("id, name")
+                .order("name", { ascending: true }),
+        ]);
 
     const deptMap = new Map(
         (departments ?? []).map((d) => [d.id as string, d.name as string])
@@ -41,28 +41,7 @@ export default async function AdminFacultyPage() {
             : "Unassigned",
     }));
 
-    // Fallback to baseline faculty profiles if database table is not yet seeded
-    const baselineFacultyRows = facultyData.map((f) => ({
-        id: f.id,
-        name: f.name,
-        slug: f.slug,
-        designation: f.designation,
-        department_id: f.department_id,
-        department_name:
-            f.departments?.name ?? "Computer Science & Engineering",
-        qualifications: f.profile_data?.highestQualification ?? "",
-        email: f.email ?? "",
-        image_url: f.image_url ?? "",
-        bio: f.bio ?? "",
-        is_visible: true,
-        status: "published",
-        updated_at: new Date().toISOString(),
-    }));
-
-    const sourceFaculty =
-        facultyRows && facultyRows.length > 0
-            ? enrichedFaculty
-            : baselineFacultyRows;
+    const sourceFaculty = enrichedFaculty;
 
     const departmentOptions = [
         { label: "— Unassigned —", value: "" },
@@ -91,6 +70,18 @@ export default async function AdminFacultyPage() {
                 bucket is scheduled for the Media Upload phase; image URLs or
                 existing asset paths can be set now.
             </AdminHonestNotice>
+
+            {facultyError ? (
+                <AdminHonestNotice
+                    title="Unable to load saved faculty records"
+                    variant="restricted"
+                >
+                    Failed to query{" "}
+                    <code className="text-amber-200">public.faculty</code>.
+                    Please verify your Supabase connection and permissions, then
+                    refresh the page.
+                </AdminHonestNotice>
+            ) : null}
 
             <CmsCollectionManager
                 entityLabel="Faculty Member"

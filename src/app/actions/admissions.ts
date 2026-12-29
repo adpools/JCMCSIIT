@@ -4,6 +4,10 @@ import { headers } from "next/headers";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
+import {
+    sendAdmissionEnquiryNotification,
+    sendContactMessageNotification,
+} from "@/lib/email/admission-notification";
 
 export interface PublicInquiryResult {
     success?: boolean;
@@ -163,9 +167,15 @@ const PublicInquirySchema = z.object({
         .optional(),
 });
 
+interface AdmissionNotificationMeta {
+    programLabel: string;
+    departmentLabel: string;
+}
+
 async function persistPublicInquiry(
     formData: FormData,
-    requireMessage: boolean
+    requireMessage: boolean,
+    admissionNotification?: AdmissionNotificationMeta
 ): Promise<PublicInquiryResult> {
     if (!(formData instanceof FormData)) {
         return { error: "Invalid submission payload." };
@@ -286,6 +296,26 @@ async function persistPublicInquiry(
             };
         }
 
+        if (admissionNotification) {
+            await sendAdmissionEnquiryNotification({
+                name: parsed.data.name,
+                email: parsed.data.email,
+                phone: parsed.data.phone || "",
+                program: admissionNotification.programLabel,
+                department: admissionNotification.departmentLabel,
+                message: rawMessage || "",
+                submittedAt: new Date(),
+            });
+        } else if (requireMessage) {
+            await sendContactMessageNotification({
+                name: parsed.data.name,
+                email: parsed.data.email,
+                subject: rawSubject,
+                message: rawMessage,
+                submittedAt: new Date(),
+            });
+        }
+
         revalidatePath("/admin");
         revalidatePath("/admin/admissions");
         revalidatePath("/admin/messages");
@@ -371,7 +401,10 @@ export async function submitAdmissionLead(
             `${programLabel} — ${departmentLabel}`
         );
 
-        return persistPublicInquiry(normalizedFormData, false);
+        return persistPublicInquiry(normalizedFormData, false, {
+            programLabel,
+            departmentLabel,
+        });
     }
 
     return persistPublicInquiry(formData, false);
